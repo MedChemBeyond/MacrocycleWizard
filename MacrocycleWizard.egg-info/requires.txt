@@ -1,8 +1,0 @@
-numpy
-pandas
-rdkit
-tqdm
-networkx
-molvs
-PyBioMed
-pillow

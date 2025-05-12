@@ -35,23 +35,19 @@ warnings.filterwarnings("ignore", category=UserWarning, module="rdkit")
 RDLogger.DisableLog('rdApp.*')
 
 
-# Import Test Data
-sample_data = pd.read_csv('Test.csv',encoding='utf_8_sig')
 
-# Test the data (Internal test only)
-#sample_data = sample_data.sample(n=20000, random_state=42)
-
-print("Calculation Start! Keep Clam and take a coffee☕️\n")
-print('Standardising the compounds... Please Wait')
 # Std the SMILES
 def standardise(smiles):
     std_smiles = standardize_smiles(smiles)
     return standardize_smiles (smiles)
 
-sample_data['Standardise_SMILES'] = sample_data['SMILES'].apply(standardise)
-smiles_list = sample_data['Standardise_SMILES']
-
-mols = [Chem.MolFromSmiles(smi) for smi in tqdm(smiles_list)]
+## Import Test Data
+#sample_data = pd.read_csv('Test.csv',encoding='utf_8_sig')
+#sample_data['Standardise_SMILES'] = sample_data['SMILES'].apply(standardise)
+#smiles_list = sample_data['Standardise_SMILES']
+#mols = [Chem.MolFromSmiles(smi) for smi in tqdm(smiles_list)]
+#print("Calculation Start! Keep Clam and take a coffee☕️\n")
+#print('Standardising the compounds... Please Wait')
 
 # Auxiliary Functions
 
