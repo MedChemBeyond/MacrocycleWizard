@@ -1,12 +1,12 @@
 # Macrocycle 2D Molecular Descriptors (MolD) Python Script
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-Last Update : **2025-04-30**
+Last Update : **2025-05-12**
 
 ### What's New in this Update?
-- Move `A00_Heavy_atoms`into MolD group C
-- Added Group I MolD, considering the pKa related MolD
-- Isolated `B01_ring_smiles` and `B02_peripheral_smiles_list` , the two script MolD to an individual Group **(Group J)**, added three more script MolDs related to the scaffold in Group J.
+Backage the single `MC_Neo.py` file to a python package
+
+**🚧🚧🚧Under Constrution 🚧🚧🚧**
 
 ## Important Notice ⚠️  
 Please notice  that this python script is for **internal use only**. It is NOT ❌ ready for publish yet.

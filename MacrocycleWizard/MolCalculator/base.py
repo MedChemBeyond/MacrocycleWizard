@@ -400,30 +400,55 @@ def _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_ato
 
 
 class MacrocycleCalculator:
+    # 类级别变量，用于存储预计算结果
+    _cache = {}
+    _initialized = False
+    
     def __init__(self, list_of_smiles):
-        print("Pre-calculating...\n")
-        self.smiles = list_of_smiles
-        self.mols = [Chem.MolFromSmiles(smi) for smi in self.smiles]
-        self.ring_mol = [_get_macrocycle_ring_mol(mol, strip=False) for mol in tqdm(self.mols)]
-        self.ring_mol_stripped = [_get_macrocycle_ring_mol(mol, strip=True) for mol in tqdm(self.mols)]
-        self.ring_size = [mol.GetNumBonds() for mol in tqdm(self.ring_mol_stripped)]
-        self.fragment_smiles = [_get_R_fragment_from_macrocycle(mol) for mol in tqdm(self.mols)]
-        self.HA = [_get_heavy_atom_count(mol) for mol in tqdm(self.mols)]
-        self.gap_sizes = []
-        for mol in tqdm(self.mols):
-            # Get macrocycle structure and atom indices
-            _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
-
-            # Find atoms connected to the macrocycle
-            connection_atoms = []
-            for atom_idx in range(mol.GetNumAtoms()):
-                if atom_idx not in macrocycle_atoms:  # Not a macrocycle atom
-                    for neighbor in mol.GetAtomWithIdx(atom_idx).GetNeighbors():
-                        if neighbor.GetIdx() in macrocycle_atoms:  # Connected to macrocycle
-                            connection_atoms.append((atom_idx, neighbor.GetIdx()))
-
-            # Calculate Gap Sizes
-            gaps = _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_atoms)
-            self.gap_sizes.append(gaps)
-        print("\nPre-calculation Done. Now MolD calculation start!\n")
+        cache_key = f"{list_of_smiles}"
         
+        if cache_key not in MacrocycleCalculator._cache:
+            print("Pre-calculating (only once)...\n")
+            self.smiles = list_of_smiles
+            self.mols = [Chem.MolFromSmiles(smi) for smi in self.smiles]
+            self.ring_mol = [_get_macrocycle_ring_mol(mol, strip=False) for mol in tqdm(self.mols)]
+            self.ring_mol_stripped = [_get_macrocycle_ring_mol(mol, strip=True) for mol in tqdm(self.mols)]
+            self.ring_size = [mol.GetNumBonds() for mol in tqdm(self.ring_mol_stripped)]
+            self.fragment_smiles = [_get_R_fragment_from_macrocycle(mol) for mol in tqdm(self.mols)]
+            self.HA = [_get_heavy_atom_count(mol) for mol in tqdm(self.mols)]
+            
+            self.gap_sizes = []
+            for mol in tqdm(self.mols):
+                _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
+                connection_atoms = []
+                for atom_idx in range(mol.GetNumAtoms()):
+                    if atom_idx not in macrocycle_atoms:
+                        for neighbor in mol.GetAtomWithIdx(atom_idx).GetNeighbors():
+                            if neighbor.GetIdx() in macrocycle_atoms:
+                                connection_atoms.append((atom_idx, neighbor.GetIdx()))
+                gaps = _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_atoms)
+                self.gap_sizes.append(gaps)
+            
+            # Store the pre-calculated results in the cache
+            MacrocycleCalculator._cache[cache_key] = {
+                'smiles': self.smiles,
+                'mols': self.mols,
+                'ring_mol': self.ring_mol,
+                'ring_mol_stripped': self.ring_mol_stripped,
+                'ring_size': self.ring_size,
+                'fragment_smiles': self.fragment_smiles,
+                'HA': self.HA,
+                'gap_sizes': self.gap_sizes
+            }
+            print("\nPre-calculation Done. Now MolD calculation can start!\n")
+        else:
+            print("Using cached pre-calculations...\n")
+            cached_data = MacrocycleCalculator._cache[cache_key]
+            self.smiles = cached_data['smiles']
+            self.mols = cached_data['mols']
+            self.ring_mol = cached_data['ring_mol']
+            self.ring_mol_stripped = cached_data['ring_mol_stripped']
+            self.ring_size = cached_data['ring_size']
+            self.fragment_smiles = cached_data['fragment_smiles']
+            self.HA = cached_data['HA']
+            self.gap_sizes = cached_data['gap_sizes']
