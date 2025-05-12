@@ -399,7 +399,7 @@ def _calculate_gap_sizes_for_bridged_rings(mol, connection_atoms, macrocycle_ato
     return gap_sizes
 
 
-class process:
+class MacrocycleCalculator:
     def __init__(self, list_of_smiles):
         print("Pre-calculating...\n")
         self.smiles = list_of_smiles

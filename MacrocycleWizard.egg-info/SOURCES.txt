@@ -1,0 +1,7 @@
+LICENSE
+setup.py
+MacrocycleWizard.egg-info/PKG-INFO
+MacrocycleWizard.egg-info/SOURCES.txt
+MacrocycleWizard.egg-info/dependency_links.txt
+MacrocycleWizard.egg-info/requires.txt
+MacrocycleWizard.egg-info/top_level.txt

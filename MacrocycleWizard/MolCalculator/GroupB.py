@@ -4,6 +4,7 @@ from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 from .base import MacrocycleCalculator
+from .base import _get_macrocycle_ring_mol_2
 
 class GroupB(MacrocycleCalculator):
     def _get_sub_amide_count_for_mol(self, mol):

@@ -1,6 +1,7 @@
 # Group A Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index 
 
 from tqdm import tqdm
+from rdkit import Chem
 from rdkit.Chem import Descriptors
 from .base import MacrocycleCalculator
 
