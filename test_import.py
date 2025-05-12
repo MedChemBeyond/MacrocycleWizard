@@ -5,21 +5,17 @@ import os
 import pandas as pd
 import numpy as np
 from rdkit import Chem
+import pandas as pd
 
-# 尝试直接导入类
+df_test = pd.read_csv('Test.csv')
+smiles_list = df_test['SMILES'].tolist()
 from MacrocycleWizard.MolCalculator.calculator import MolCalculator
 from MacrocycleWizard.Scaffold.scaffold import ScaffoldAnalyzer
 from MacrocycleWizard.CreatePNG.image_generator import process_molecules
 
 def create_test_data():
     """Create test data with some example macrocyclic molecules"""
-    smiles_list = [
-        'CC[C@H](C)[C@@H]1NC(=O)[C@H](Cc2ccc(OC)cc2)NC(=O)CCCSC[C@H](NC(=O)[C@H](CC(N)=O)NC(=O)[C@H](CCC(N)=O)NC1=O)C(=O)N1CCC[C@H]1C(=O)N[C@@H](CC(C)C)C(=O)NCC(N)=O',
-        'CCN(CC)CCS(=O)(=O)[C@@H]1CCN2[C@H]1C(=O)O[C@H](C(C)C)[C@H](C)\C=C\C(=O)NC\C=C\C(\C)=C\[C@@H](O)CC(=O)Cc1nc(co1)C2=O',
-        'COc1cc2c(CCN[C@]22CS[C@H]3[C@H]4[C@@H]5N(C)[C@@H](Cc6cc(C)c(OC)c(O)c56)[C@H](O)N4[C@@H](COC2=O)c2c4OCOc4c(C)c(OC(C)=O)c32)cc1O',
-        'CSCCC1NC(=O)C(CC(C)C)NC(=O)C(CCCNC(N)=N)NC(=O)C(CO)NC(=O)C2CSSCC3NC(=O)C(CO)NC(=O)CNC(=O)C(NC(=O)C(CSSCC(N)C(=O)NC(CCCCN)C(=O)NCC(=O)NC(CCCCN)C(=O)NCC(=O)NC(C)C(=O)NC(CCCCN)C(=O)N2)NC(=O)C(CSSCC(NC(=O)C(CCCCN)NC(=O)CNC(=O)C(CO)NC(=O)C(CCCNC(N)=N)NC3=O)C(N)=O)NC(=O)C(CC(O)=O)NC(=O)C(Cc2ccc(O)cc2)NC1=O)C(C)O',
-    ]
-    
+    smiles_list = df_test['SMILES'].tolist()
     # Create DataFrame
     test_data = pd.DataFrame({
         'ID': [f'Compound_{i}' for i in range(1, len(smiles_list) + 1)],
