@@ -169,7 +169,7 @@ class MolCalculator:
         print("Hooray! 🎉 Group H MolD calculation succeed!!")
 
         
-        print("Hooray! 🎉 Group H MolD calculation succeed!!")
+        print("Hooray! 🎉 Group I MolD calculation succeed!!")
             
         result_df = pd.DataFrame({
           "A01_MW": A01_molecular_weights,
@@ -309,6 +309,10 @@ class MolCalculator:
             "H21_Chi0_Ring": H21_Chi0_Ring,
             "H22_DeltaChi0_Ring": H22_DeltaChi0_Ring,
             "H23_Chi6p_Ring": H23_Chi6p_Ring,
+            "I01_acid_count": self.groupi.get_I01_acid_count(),
+            "I02_base_count": self.groupi.get_I02_base_count(),
+            "I03_most_acidic": self.groupi.get_I03_most_acidic(),
+            "I04_most_basic": self.groupi.get_I04_most_basic(),
 
             #"J01_Macrocycle_Ring_SMILES": J01_ring_smiles,
             #"J02_Macrocycle_Peripheral_Smiles": J02_peripheral_smiles_list,
