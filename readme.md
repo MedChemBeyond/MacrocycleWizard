@@ -1,12 +1,12 @@
 # Macrocycle 2D Molecular Descriptors (MolD) Python Script
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-Last Update : **2025-05-12**
+Last Update : **2025-05-20**
 
 ### What's New in this Update?
-Backage the single `MC_Neo.py` file to a python package
+Backage the single `MC_Neo.py` file to a python package.
 
-**🚧🚧🚧Under Constrution 🚧🚧🚧**
+
 
 ## Important Notice ⚠️  
 Please notice  that this python script is for **internal use only**. It is NOT ❌ ready for publish yet.
@@ -30,112 +30,98 @@ In order to describe a MC as comprehensive as possible, we purpose  **135** MolD
 The details for each MolDs can be found below. 
 ![image](https://github.com/MedChemBeyond/Code2Use/blob/master/Macrocycle_MolD/List.png)
 
-## Requirements and Packages
-For the basic knowledge of [python](https://www.python.org) and [pip](https://pypi.org/project/pip/). Please check their offical guide.
+## Installation
 
-To run the code, you need to install: 
-- [rdkit](https://www.rdkit.org) ==2022.9.5
-- MolVS == 0.1.1 
-- tqdm == 4.66.1
-- [PyBioMed](https://github.com/gadsbyfly/PyBioMed)==1.0, which is a python library for various molecular representations of chemicals from [Dong et.al, 2018](https://jcheminf.biomedcentral.com/articles/10.1186/s13321-018-0270-2).
-  
-If there is any missing package in your enviroment, you can simply install it with:
 
+
+### Option 1: Install from Source
+
+You can also install the package directly from the source code:
+
+```bash
+git clone https://github.com/MedChemBeyond/MacrocycleWizard.git
+cd MacrocycleWizard
+pip install -e .
 ```
-pip install [The package Name]
-```
 
-For example:
-```
-pip install rdkit
-```
-If you further question, please contact the original developer of the package.
 
-## How to Use the Script
+### Requirements
 
-### Step 1: Prepare Your Molecule File
+MacrocycleWizard requires Python 3.7 or newer and depends on the following packages:
 
-1. Clean up the CSV file with molecule SMILES structures
-   - The file must have a column named `SMILES`
-   - Save it as CSV format, like `Test.csv`
+- numpy (>=1.20.0)
+- pandas (>=1.3.5)
+- rdkit (>=2022.9.5)
+- tqdm (>=4.66.1)
+- networkx (>=2.6.3)
+- MolVS (>=0.1.1)
+- PyBioMed (>=1.0)
+- Pillow (>=9.4.0)
+- matplotlib (>=3.5.3)
+- scikit-learn (>=1.0.2)
+- scipy (>=1.7.3)
+- biopython (>=1.81)
+- mordred (>=1.2.0)
+- joblib (>=1.3.2)
 
-2. Put this file in the **same folder** as the script
 
-### Step 2: Change the Script (If Needed)
+## Usage Guide
 
-The script reads a file named `Test.csv` by default. If your file has a different name, change this line:
+### Working with Jupyter Notebooks
+
+MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb`  for a complete demonstration. We recommend you try this notebook first to ensure the environment setup is ready.
+
+### Basic Usage
 
 ```python
-sample_data = pd.read_csv('Test.csv', encoding='utf_8_sig')
+# Import the MolCalculator class
+from MacrocycleWizard.MolCalculator.calculator import MolCalculator
+
+# Load your molecules (as SMILES strings)
+import pandas as pd
+df = pd.read_csv("your_molecules.csv")
+smiles_list = df['SMILES'].tolist()
+
+# Initialize the calculator
+mc = MolCalculator(smiles_list)
+
+# Calculate molecular properties
+heavy_atom_count = mc.groupc.get_C01_heavy_atom_count()
+acid_count = mc.groupi.get_I01_acid_count()
+
+# Print results
+print("Heavy atom counts:", heavy_atom_count)
+print("Acid counts:", acid_count)
 ```
 
-Change `'Test.csv'` to your orginal csv file name.
-
-### Step 3: Run the Script
-
-#### Using Command Line
-
-1. Open a command window
-   - **Windows users**: Open "Start Menu", find and click "Anaconda Prompt"
-   - **Mac users**: Open the "Terminal" app
-
-2. Go to the script folder
-   ```
-   cd folder_path 
-   ```
-   🔔 `cd` means **change direction** here
-
-3. Run the script in the command line
-   ```
-   python MC_Neo.py
-   ```
-
-
-
-### Step 4: View Results
-
-After the script runs, it creates a file named `TestResult.csv` in the same folder.
-
-
-## How to Change the Script
-
-You can change the script to meet your needs:
-
-### 1. Calculate Only Specific Descriptors
-
-In the `result` method, you can comment out lines for descriptors you don't need. For example, if you don't need `A00_heavy_atom_counts`:
+### Generating Molecule Images
 
 ```python
-def result(self):
-    #A00_heavy_atom_counts = self.get_A00_heavy_atom_count()
-    A01_molecular_weights = self.get_A01_molecular_weight()
-    ...
+from MacrocycleWizard.CreatePNG.image_generator import process_molecules
+
+# Provide SMILES strings and identifiers
+smiles_list = df['SMILES'].tolist()
+id_list = df['ID'].tolist()  # Replace 'ID' with your identifier column name
+
+# Generate images
+process_molecules(smiles_list, id_list)
+# Images will be saved to: [current_directory]/Overall_images
 ```
 
-And also comment the dataframe part:
+### Analyzing Macrocycle Scaffolds
 
 ```python
-result_df = pd.DataFrame(
-    {
-  #"A00_HA": A00_heavy_atom_counts,
-  "A01_MW": A01_molecular_weights,
-  ...
-    })
+from MacrocycleWizard.Scaffold.scaffold import ScaffoldAnalyzer
+
+# Initialize the scaffold analyzer
+sa = ScaffoldAnalyzer(smiles_list)
+
+# Get macrocycle ring SMILES
+ring_smiles = sa.get_J01_macrocycle_ring_smiles()
+print("Macrocycle ring SMILES:", ring_smiles)
 ```
 
-### 2. Change the Output File Name
 
-Change the last line to use a different output file name:
-
-```python
-result_df.to_csv("your_file_name.csv", encoding='utf_8_sig')
-```
-
-## Expected Result
-
-We evaluate the python script on four MC open-source database [NPMMPD](https://swemacrocycledb.com), [Macrocycle-DB](https://macro-db.dpbio.tech), [CycPeptMPDB](http://cycpeptmpdb.com) and [CyclicPepedia](https://www.biosino.org/iMAC/cyclicpepedia/). We randomly check **20,000 MCs** from these database and our script successfully worked on processing them.
-
-⏰ It takes approxmately  **3.5 hours** minutes on for 20,000 MCs *macOS Sequoia 15.4 on MacBook Air M2 2022*. However, this information is for reference only.
 
 ## MolD Explainations
 
