@@ -153,29 +153,7 @@ class MolCalculator:
         G06_Restricted_Fraction = self.groupg.get_G06_Restricted_Fraction()
         print("Hooray! 🎉 Group G MolD calculation succeed!!")
 
-        H01_Balaban_J_Index = self.grouph.get_H01_Balaban_J_Index()
-        H02_BertzCT = self.grouph.get_H02_BertzCT()
-        H03_Petitjean_Index = self.grouph.get_H03_Petitjean_Index()
-        H04_Gutman_Index = self.grouph.get_H04_Gutman_Index()
-        H05_Radius, H05_Diameter = self.grouph.get_H05_Radius_and_Diameter()
-        H06_Graph_Distance = self.grouph.get_H06_Graph_Distance_Index()
-        H07_Xu_Index = self.grouph.get_H07_Xu_Index()
-        H08_Harary_Number = self.grouph.get_H08_Harary_Number()
-        H09_Chi0 = self.grouph.get_H09_Chi0()
-        H10_Chi4pc = self.grouph.get_H10_Chi4pc()
-        H11_Chiv3c = self.grouph.get_H11_Chiv3c()
-        H12_DeltaChi0 = self.grouph.get_H12_DeltaChi0()
-        H13_Chi6p = self.grouph.get_H13_Chi6p()
-        H14_Balaban_J_Index_Ring = self.grouph.get_H14_Balaban_J_Index_Ring()
-        H15_BertzCT_Ring = self.grouph.get_H15_BertzCT_Ring()
-        H16_Gutman_Index_Ring = self.grouph.get_H16_Gutman_Index_Ring()
-        H17_Radius_Ring, H17_Diameter_Ring = self.grouph.get_H17_Radius_and_Diameter_Ring()
-        H18_Graph_Distance_Ring = self.grouph.get_H18_Graph_Distance_Index_Ring()
-        H19_Xu_Index_Ring = self.grouph.get_H19_Xu_Index_Ring()
-        H20_Harary_Number_Ring = self.grouph.get_H20_Harary_Number_Ring()
-        H21_Chi0_Ring = self.grouph.get_H21_Chi0_Ring()
-        H22_DeltaChi0_Ring = self.grouph.get_H22_DeltaChi0_Ring()
-        H23_Chi6p_Ring = self.grouph.get_H23_Chi6p_Ring()
+
 
         print("Hooray! 🎉 Group H MolD calculation succeed!!")
 
@@ -308,31 +286,21 @@ class MolCalculator:
            "G05_Bridge_Atoms_Normalised": G05_Bridge_Atoms_Normalised,
            "G06_Restricted_Fraction":G06_Restricted_Fraction,
 
-            "H01_Balaban_J_Index": H01_Balaban_J_Index,
-            "H02_BertzCT": H02_BertzCT,
-            "H03_Petitjean_Index": H03_Petitjean_Index,
-            "H04_Gutman_Index": H04_Gutman_Index,
-            "H05_Radius": H05_Radius,
-            "H05_Diameter": H05_Diameter,
-            "H06_Graph_Distance": H06_Graph_Distance,
-            "H07_Xu_Index": H07_Xu_Index,
-            "H08_Harary_Number": H08_Harary_Number,
-            "H09_Chi0": H09_Chi0,
-            "H10_Chi4pc": H10_Chi4pc,
-            "H11_Chiv3c": H11_Chiv3c,
-            "H12_DeltaChi0": H12_DeltaChi0,
-            "H13_Chi6p": H13_Chi6p,
-            "H14_Balaban_J_Index_Ring": H14_Balaban_J_Index_Ring,
-            "H15_BertzCT_Ring": H15_BertzCT_Ring,
-            "H16_Gutman_Index_Ring": H16_Gutman_Index_Ring,
-            "H17_Radius_Ring": H17_Radius_Ring,
-            "H17_Diameter_Ring": H17_Diameter_Ring,
-            "H18_Graph_Distance_Ring": H18_Graph_Distance_Ring,
-            "H19_Xu_Index_Ring": H19_Xu_Index_Ring,
-            "H20_Harary_Number_Ring": H20_Harary_Number_Ring,
-            "H21_Chi0_Ring": H21_Chi0_Ring,
-            "H22_DeltaChi0_Ring": H22_DeltaChi0_Ring,
-            "H23_Chi6p_Ring": H23_Chi6p_Ring,
+            "H01_Weiner": self.get_H01_Weiner(),
+            "H02_Weiner_Ring": self.get_H02_Weiner_Ring(),
+            "H03_Harary": self.get_H03_Harary(),
+            "H04_Harary_Ring": self.get_H04_Harary_Ring(),
+            "H05_Balaban": self.get_H05_Balaban(),
+            "H06_Balaban_Ring": self.get_H06_Balaban_Ring(),
+            "H07_BertzCT": self.get_H07_BertzCT(),
+            "H08_BertzCT_Ring": self.get_H08_BertzCT_Ring(),
+            "H09_Xu": self.get_H09_Xu(),
+            "H10_Xu_Ring": self.get_H10_Xu_Ring(),
+            "H11_Petitjean": self.get_H11_Petitjean(),
+            "H12_Zagreb1": self.get_H12_Zagreb1(),
+            "H13_Zagreb2": self.get_H13_Zagreb2(),
+
+
             "I01_acid_count": self.groupi.get_I01_acid_count(),
             "I02_base_count": self.groupi.get_I02_base_count(),
             "I03_most_acidic": self.groupi.get_I03_most_acidic(),
@@ -343,7 +311,8 @@ class MolCalculator:
             #"J03_macrocycle_ring_smiles_nonstripped": J03_macrocycle_ring_smiles_nonstripped,
             #"J04_Murcko_Scaffold_SMILES": J04_murcko_scaffold_smiles,
             #"J05_Generic_Murcko_Scaffold_SMILES": J05_generic_murcko_scaffold_smiles,
-            }
+        
+        }
 
         )
         return result_df
