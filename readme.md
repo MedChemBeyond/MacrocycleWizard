@@ -203,7 +203,7 @@ print("Macrocycle ring SMILES:", ring_smiles)
 💡 **In this group of MolDs, we calculated the MolD by the package [PyBioMed](https://github.com/gadsbyfly/PyBioMed), the details can be found [here](https://www.researchgate.net/publication/235919348_manual_for_chemopy).**
 
 - `H01_Weiner` and `H02_Weiner_Ring`: Weiner Index, a topological MolD that describe the molecular(macrocyclic ring) size 
-- `H03_Harary` and `H04_Harary_Ring`: Harary Number, describing the atom distance inside the molecular(macrocyclic ring)
+- `H03_Harary` and `H04_Harary_Ring`: Harary Number, describing the atom distance inside the molecular(macrocyclic ring).A topological measurement of molecular compactness
 - `H05_Balaban` and `H06_Balaban_Ring`: a topological molecular descriptor which can distinguish different molecular structures even with high similarity and can be used as a tool for QSAR model in drug design.
 - `H07_BertzCT` and `H08_BertzCT_Ring`: a topological measurement of molecular complexity.
 - `H09_Xu` and `H10_Xu_Ring`: Express a molecular with hydrogen-depleted graph based on the adjacency matrix **A** and the distance matrix **D**, which is considered to be a useful parameter in the QSPR/QSAR studies49.
