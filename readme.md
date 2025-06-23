@@ -28,7 +28,7 @@ In order to describe a MC as comprehensive as possible, we purpose  **135** MolD
 - **Group J**: Script MolDs, mostly related to the SMILES structures about the scaffold. 
 
 The details for each MolDs can be found below. 
-![image](https://github.com/MedChemBeyond/Code2Use/blob/master/Macrocycle_MolD/List.png)
+![image](https://github.com/MedChemBeyond/MacrocycleWizard/blob/master/MolD.png)
 
 ## Installation
 
