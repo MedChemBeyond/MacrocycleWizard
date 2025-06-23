@@ -97,7 +97,7 @@ print("Acid counts:", acid_count)
 ### Generating Molecule Images
 
 ```python
-from MacrocycleWizard.CreatePNG.image_generator import process_molecules
+from MacrocycleWizard.CreateFig.image_generator import process_molecules
 
 # Provide SMILES strings and identifiers
 smiles_list = df['SMILES'].tolist()
@@ -107,6 +107,7 @@ id_list = df['ID'].tolist()  # Replace 'ID' with your identifier column name
 process_molecules(smiles_list, id_list)
 # Images will be saved to: [current_directory]/Overall_images
 ```
+
 
 ### Analyzing Macrocycle Scaffolds
 
