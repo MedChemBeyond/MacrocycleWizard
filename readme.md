@@ -1,11 +1,14 @@
 # Macrocycle 2D Molecular Descriptors (MolD) Python Script
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-Last Update : **2025-05-20**
+Last Update : **2025-06-23**
 
 ### What's New in this Update?
-Backage the single `MC_Neo.py` file to a python package.
 
+- Update the function group (Group F)descriptors. In the new version, users can count FG that **more common in bioactive molecules** instead of general FG we learned in the first organic chemistry class.
+- Optimise the selection of topological MolDs (Group H). Represnetative MolDs of each endpoint like size, compactness, distance and their MolDs are selected.
+- You can also make SVG figures.
+- Minor fix of the error in finding macrocycle peripheral. 
 
 
 ## Important Notice ⚠️  
@@ -14,7 +17,7 @@ Please notice  that this python script is for **internal use only**. It is NOT �
 ## Introdcution 
 This **open-source** and **free** python script allow users to calculate MolD for macrocyclic compounds(MC) in different aspect. This will help users to identify and classify different kinds of macrocycle compounds. And it can also help for machine learning model for MC properties. 
 
-In order to describe a MC as comprehensive as possible, we purpose  **135** MolDs, including 130 numeric and 5 script MolD respectively. The **135** MolDs are divided into **8** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), inlcuding:
+In order to describe a MC as comprehensive as possible, we purpose  **135** MolDs, including 129 numeric and 6 script MolD respectively. The **135** MolDs are divided into **8** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), inlcuding:
 
 - **Group A** :Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index
 - **Group B** :Descriptors Related to the Macrocycle Ring Core
@@ -203,7 +206,7 @@ print("Macrocycle ring SMILES:", ring_smiles)
 💡 **In this group of MolDs, we calculated the MolD by the package [PyBioMed](https://github.com/gadsbyfly/PyBioMed), the details can be found [here](https://www.researchgate.net/publication/235919348_manual_for_chemopy).**
 
 - `H01_Weiner` and `H02_Weiner_Ring`: Weiner Index, a topological MolD that describe the molecular(macrocyclic ring) size 
-- `H03_Harary` and `H04_Harary_Ring`: Harary Number, describing the atom distance inside the molecular(macrocyclic ring).A topological measurement of molecular compactness
+- `H03_Harary` and `H04_Harary_Ring`: Harary Number, describing the atom distance inside the molecular(macrocyclic ring).A topological measurement of molecular compactness.
 - `H05_Balaban` and `H06_Balaban_Ring`: a topological molecular descriptor which can distinguish different molecular structures even with high similarity and can be used as a tool for QSAR model in drug design.
 - `H07_BertzCT` and `H08_BertzCT_Ring`: a topological measurement of molecular complexity.
 - `H09_Xu` and `H10_Xu_Ring`: Express a molecular with hydrogen-depleted graph based on the adjacency matrix **A** and the distance matrix **D**, which is considered to be a useful parameter in the QSPR/QSAR studies49.
@@ -272,14 +275,6 @@ result_df.to_csv("your_file_name.csv", encoding='utf-8')
 
 This might caused by low memory on your device. According tp our experience, **16GB** of memory is needed for calculating **35,000 MCs**. Please consider using a more powerful computer or separate the large dataset. 
 
-### RuntimeWarning: divide by zero in `H11_Chiv3c`
-
-```
->> /Applications/Python/miniconda3/envs/myenv/lib/python3.7/site-packages/PyBioMed-1.0-py3.7.egg/PyBioMed/PyMolecule/connectivity.py:955: RuntimeWarning: divide by zero encountered in double_scalars
->> accum = accum + 1.0 / numpy.sqrt(deltas1.prod())
-```
-
-If the denominator is 0 here, the result will return `inf`. You can igonre it first and handle it in the result file if needed.
 
 ### ValueError: max() arg is an empty sequence
 
