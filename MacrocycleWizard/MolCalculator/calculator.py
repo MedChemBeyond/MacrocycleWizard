@@ -298,7 +298,9 @@ class MolCalculator:
         "F22_PAINS_Count": F22_PAINS_Count,
         "F23_Brenk_Count": F23_Brenk_Count,
         "F24_NIH_Count": F24_NIH_Count,
-          
+        #"F25_acid_count": self.groupf.get_F25_acidic_groups(),
+        #"F26_base_count": self.groupf.get_F26_basic_groups(),
+
            "G01_Spiro_atom_Normalised":G01_Spiro_atom_Normalised,
            "G02_Fused_bond_Normalised":G02_Fused_bond_Normalised,
            "G03_Bridgehead_atoms_Normalised":G03_Bridgehead_atoms_Normalised,
