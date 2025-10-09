@@ -1,4 +1,8 @@
-# Group E：Here is some the heteroatmos group related MolD
+"""MacrocycleWizard/MolD/specific/GroupE.py"""
+"""
+Group E: Heteroatom and heavy atom counts in substituents and peripheral groups
+"""
+
 from tqdm import tqdm
 from rdkit import Chem
 from ..base import MacrocycleCalculator

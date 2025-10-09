@@ -1,4 +1,8 @@
-# Group J：Count the functional Group related information
+"""MacrocycleWizard/MolD/general/GroupJ.py"""
+"""
+Group J：Count the functional Group related information
+"""
+
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem.FilterCatalog import FilterCatalog, FilterCatalogParams

@@ -1,3 +1,9 @@
+"""MacrocycleWizard/MolD/specific/GroupC.py"""
+
+"""
+Macrocycle Heteroatom MolDs
+"""
+
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem import Descriptors
@@ -117,7 +123,3 @@ class GroupC(MacrocycleCalculator):
             free_amide_ratio = free_amide_count * 3 / ring_size
             C09_macrocycle_free_amide_ratios.append(free_amide_ratio)
         return C09_macrocycle_free_amide_ratios   
-
-    #def get_C10_Ring_OtherHeteroatoms_Normalised(self):
-    #    C10_Ring_OtherHeteroatoms_Normalised = []
-    #    return C10_Ring_OtherHeteroatoms_Normalised

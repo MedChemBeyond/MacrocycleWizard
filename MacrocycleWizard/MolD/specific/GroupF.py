@@ -1,3 +1,8 @@
+"""MacrocycleWizard/MolD/specific/GroupF.py"""
+"""
+Group F: Ring-Macrocycle Ring Interactions
+"""
+
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem import rdMolDescriptors

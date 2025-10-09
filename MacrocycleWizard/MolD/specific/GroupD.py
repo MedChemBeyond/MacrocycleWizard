@@ -1,4 +1,7 @@
-# Group D：Regarding the Macrocycle Substituents, Following Whitty's Paper 
+"""MacrocycleWizard/MolD/specific/GroupD.py"""
+"""
+Group D: Macrocycle Fragment Structure MolDs
+"""
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem.Lipinski import HeavyAtomCount

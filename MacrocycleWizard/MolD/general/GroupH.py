@@ -1,4 +1,8 @@
-"""GroupH.py"""
+"""MacrocycleWizard/MolD/general/GroupH.py"""
+
+"""
+Group H: Other general MolD for Overall Macrocycle Molecules
+"""
 
 from tqdm import tqdm
 from rdkit import Chem

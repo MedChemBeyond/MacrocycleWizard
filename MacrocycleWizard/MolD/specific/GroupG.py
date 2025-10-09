@@ -1,3 +1,8 @@
+"""MacrocycleWizard/MolD/specific/GroupG.py"""
+"""
+Group G: Topological and connectivity MolD for Macrocycle Rings
+"""
+
 from tqdm import tqdm
 from PyBioMed.PyMolecule import topology, connectivity
 from ..base import MacrocycleCalculator

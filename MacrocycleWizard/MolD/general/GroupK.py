@@ -1,4 +1,6 @@
-# Group K：Topological and connectivity descriptors.
+"""MacrocycleWizard/MolD/general/GroupK.py"""
+"""Group K：Topological and connectivity descriptors."""
+
 from tqdm import tqdm
 from PyBioMed.PyMolecule import topology, connectivity
 from ..base import MacrocycleCalculator
