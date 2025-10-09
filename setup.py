@@ -19,11 +19,11 @@ setup(
         "biopython>=1.81",
         "mordred>=1.2.0",
         "joblib>=1.3.2",
-        "torch>=1.13.0",
-        "torchvision>=0.14.0",
-        "torchaudio>=0.13.0",
-        "torch-geometric>=2.3.1",
-        "torch-scatter>=2.1.1"
+        #"torch>=1.13.0",
+        #"torchvision>=0.14.0",
+        #"torchaudio>=0.13.0",
+        #"torch-geometric>=2.3.1",
+        #"torch-scatter>=2.1.1"
     ],
     author="Qiushi Feng",
     author_email="qiushi.feng@unito.it",
