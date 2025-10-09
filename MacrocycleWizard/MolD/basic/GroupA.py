@@ -1,5 +1,9 @@
 """MacrocycleWizard/MolD/basic/GroupA.py"""
-# Group A Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index 
+
+"""
+    8 basic molecular descriptors and for macorcycles. 
+    Indluding: 4 Linpinski's descriptors, 2 Veber's descriptors, Macrocycle Ring Size and Kier's Index
+"""
 
 from tqdm import tqdm
 from rdkit import Chem

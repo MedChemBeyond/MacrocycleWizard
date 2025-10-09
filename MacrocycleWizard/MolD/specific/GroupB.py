@@ -1,11 +1,15 @@
-# Group B Descriptors Related to the Macrocycle
+"""MacrocycleWizard/MolD/specific/GroupB.py"""
+
+"""
+Macrocycle Ring Structural Descriptors.
+"""
 
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 from ..base import MacrocycleCalculator
 from ..base import _get_macrocycle_ring_mol_2
-from ..base import _get_chemically_relevant_rings
+
 
 class GroupB(MacrocycleCalculator):
     def _get_sub_amide_count_for_mol(self, mol):
@@ -270,9 +274,31 @@ class GroupB(MacrocycleCalculator):
 
         return B07_Num_Other_Macrocycle
     
-    #def get_B08_Num_Exocyclic_Atom(self):
-    #    B08_Num_Exocyclic_Atom = []
-    #    return B08_Num_Exocyclic_Atom
-    
-    
-    
+    def get_B08_Num_Macrocycle_Exocyclic_Atom(self):
+        """
+        Calculate the number of exocyclic atoms attached to the macrocycle via double or triple bonds.
+        """
+        B08_Num_Macrocycle_Exocyclic_Atom = []
+
+        for mol in tqdm(self.mols):
+            _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
+            macrocycle_atoms_set = set(macrocycle_atoms)
+
+            exocyclic_count = 0
+
+            for bond in mol.GetBonds():
+                begin_idx = bond.GetBeginAtomIdx()
+                end_idx = bond.GetEndAtomIdx()
+
+                # Check if the bond is a multiple bond (double or triple)
+                bond_type = bond.GetBondType()
+                if bond_type == Chem.BondType.DOUBLE or bond_type == Chem.BondType.TRIPLE:
+                    # One atom in macrocycle, one atom outside
+                    if (begin_idx in macrocycle_atoms_set and end_idx not in macrocycle_atoms_set):
+                        exocyclic_count += 1
+                    elif (end_idx in macrocycle_atoms_set and begin_idx not in macrocycle_atoms_set):
+                        exocyclic_count += 1
+
+            B08_Num_Macrocycle_Exocyclic_Atom.append(exocyclic_count)
+
+        return B08_Num_Macrocycle_Exocyclic_Atom
