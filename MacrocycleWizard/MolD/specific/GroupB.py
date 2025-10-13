@@ -212,27 +212,32 @@ class GroupB(MacrocycleCalculator):
             amide_ratio = overall_amide_count * 3 / ring_size
             B06_macrocycle_amide_ratios.append(amide_ratio)
         return B06_macrocycle_amide_ratios
-    
     def get_B07_Num_Other_Macrocycle(self):
         """
         Calculate the number of other macrocycles (excluding the largest one).
-        Uses EXACT same logic as highlight_macrocycles_deduplicated.
         A macrocycle is defined as a ring with 12 or more atoms.
-        Rings are considered duplicates if they share more than 75% of their atoms. In case a Benzene ring is part of a macrocycle, it will be counted only once.
+        
+        Deduplication logic:
+        - Two rings are considered duplicates (same macrocycle) if they share ≥3 atoms 
+          AND the shared atoms account for >50% of the smaller ring.
+        - This correctly handles cases where a benzene ring is part of a macrocycle,
+          avoiding double counting (e.g., paths 1,2,3,4 and 1,6,5,4 in benzene).
         """
         B07_Num_Other_Macrocycle = []
         MACROCYCLE_THRESHOLD = 12
-        OVERLAP_THRESHOLD = 0.75  # a 8-membered ring sharing 6 atoms with a 12-membered ring is considered a duplicate
-
+        MIN_SHARED_ATOMS = 3  # Minimum number of shared atoms to consider as duplicate
+        OVERLAP_RATIO_THRESHOLD = 0.5  # Shared atoms must be >50% of the smaller ring
+        
         for idx, mol in enumerate(tqdm(self.mols, desc="B07 Num Other Macrocycle")):
             try:
                 ri = mol.GetRingInfo()
                 bond_rings = ri.BondRings()
-
+                
                 if not bond_rings:
                     B07_Num_Other_Macrocycle.append(0)
                     continue
                 
+                # Convert bond rings to atom rings
                 atom_rings = []
                 for bond_ring in bond_rings:
                     atoms_in_ring = set()
@@ -241,37 +246,50 @@ class GroupB(MacrocycleCalculator):
                         atoms_in_ring.add(bond.GetBeginAtomIdx())
                         atoms_in_ring.add(bond.GetEndAtomIdx())
                     atom_rings.append(tuple(atoms_in_ring))
+                
+                # Filter macrocycles (≥12 atoms)
                 macrocycles = [ring for ring in atom_rings if len(ring) >= MACROCYCLE_THRESHOLD]
-
+                
                 if not macrocycles:
                     B07_Num_Other_Macrocycle.append(0)
                     continue
+                
+                # Deduplicate macrocycles using the new logic
                 unique_macrocycles = []
-
+                
                 for ring in macrocycles:
                     ring_set = set(ring)
                     is_duplicate = False
-
+                    
                     for unique_ring in unique_macrocycles:
                         unique_set = set(unique_ring)
+                        
+                        # Calculate shared atoms
                         intersection = len(ring_set & unique_set)
-                        union = len(ring_set | unique_set)
-
-                        if union > 0:
-                            similarity = intersection / union
-                            if similarity > OVERLAP_THRESHOLD:
-                                is_duplicate = True
-                                break
-                            
+                        
+                        # Calculate the size of the smaller ring
+                        min_ring_size = min(len(ring_set), len(unique_set))
+                        
+                        # Calculate overlap ratio relative to the smaller ring
+                        overlap_ratio = intersection / min_ring_size if min_ring_size > 0 else 0
+                        
+                        # Deduplication condition: 
+                        # shared atoms ≥ 3 AND overlap ratio > 50%
+                        if intersection >= MIN_SHARED_ATOMS and overlap_ratio > OVERLAP_RATIO_THRESHOLD:
+                            is_duplicate = True
+                            break
+                        
                     if not is_duplicate:
                         unique_macrocycles.append(ring)
+                
+                # Count "other" macrocycles (excluding the first/largest one)
                 other_macrocycles_count = max(0, len(unique_macrocycles) - 1)
                 B07_Num_Other_Macrocycle.append(other_macrocycles_count)
-
+                
             except Exception as e:
                 print(f"Error processing molecule {idx}: {type(e).__name__}: {e}")
                 B07_Num_Other_Macrocycle.append(0)
-
+        
         return B07_Num_Other_Macrocycle
     
     def get_B08_Num_Macrocycle_Exocyclic_Atom(self):

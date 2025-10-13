@@ -1,40 +1,51 @@
-# Macrocycle 2D Molecular Descriptors (MolD) Python Script
+# Macrocycle Wizard, a Powerful Tool for Macrocyclic Molecular Descriptor Calculation 
+
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-Last Update : **2025-06-23**
+🇪🇺This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
+
+Last Update : **October 13th, 2025** ; Currect Version: **Demo 2.0**
 
 ### What's New in this Update?
 
-- Update the function group (Group F)descriptors. In the new version, users can count FG that **more common in bioactive molecules** instead of general FG we learned in the first organic chemistry class.
-- Optimise the selection of topological MolDs (Group H). Represnetative MolDs of each endpoint like size, compactness, distance and their MolDs are selected.
-- You can also make SVG figures.
-- Minor fix of the error in finding macrocycle peripheral. 
+- Re-organised the package strutures 
+- Re-selected the molecular descriptors to include
+- Add 'Highlight MC Ring' in Figure Creator
+- Remove pKa calculation part. 
 
 
 ## Important Notice ⚠️  
 Please notice  that this python script is for **internal use only**. It is NOT ❌ ready for publish yet.
 
 ## Introdcution 
-This **open-source** and **free** python script allow users to calculate MolD for macrocyclic compounds(MC) in different aspect. This will help users to identify and classify different kinds of macrocycle compounds. And it can also help for machine learning model for MC properties. 
+This **open-source** and **free** python package allow users to calculate molecular descriptors (MolDs) for macrocyclic compounds(MC). This will help users to identify and classify different kinds of macrocycle compounds. And it can also help for machine learning model for MC properties. The package mainly include three sections, including MolDs calculator, Macrocycle Onion Analyser, which is a hierarchical macroccycle structure study tool and figure creator. 
 
-In order to describe a MC as comprehensive as possible, we purpose  **135** MolDs, including 129 numeric and 6 script MolD respectively. The **135** MolDs are divided into **8** groups, most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) and [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), inlcuding:
+### MolDs
 
+In order to describe a MC as comprehensive as possible, we purpose  **151** MolDs. The **151** MolDs including basic descritors (Group A, 1 group), macorcycle specific descritors (Group B-G, 6 groups) and general descriptors (Group H-K, 4 groups). Most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f), [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093),[Ertl et al., 2020](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754), [Ertl et al., 2025](https://www.sciencedirect.com/science/article/pii/S0223523425009432) and [Ertl et al., 2021](https://chemrxiv.org/engage/chemrxiv/article-details/60c7558aee301c5479c7b1be).
+
+#### Basic Descriptors
 - **Group A** :Basic Descriptors: Linpinski, Veber and Macrocycle Ring Size and Kier's Index
-- **Group B** :Descriptors Related to the Macrocycle Ring Core
-- **Group C**: Other MolD about the overall macrocycle compound
-- **Group D**: Regarding the Macrocycle Substituents
-- **Group E**: Heteroatmos related MolD
-- **Group F**: Functional Group related information
-- **Group G**: The RING interactions with the MC RINGs related molecular descriptors.
-- **Group H**: Topological and connectivity descriptors.
-- **Group I**: pKa related MolD. Which can be calculated in  `pka_Prediction_RawinColab.ipynb`
-- **Group J**: Script MolDs, mostly related to the SMILES structures about the scaffold. 
+
+#### Macrocycle Specific Descriptors 
+- **Group B** :Macrocycle Ring Structural Descriptors
+- **Group C**: Macrocycle Ring Heteroatoms Descriptors
+- **Group D**: Macrocycle Fragment Structural Descriptors
+- **Group E**: Macrocycle Fragment Heteroatoms Descriptors
+- **Group F**: The Ring interactions with the MC RINGs related molecular descriptors.
+- **Group G**: Macrocycle Ring Topological and Connectivity Descriptors
+
+#### General Molecular Descriptors
+
+- **Group H**: General Macrocyclic Compound Descriptors
+- **Group I**: General Macrocyclic Compound Heteroatoms Descriptors
+- **Group J**: Number of Common Functional Groups and Rings in General Macrocyclic Compound
+- **Group K**: Topological and Connectivity Descriptors of General Macrocyclic Compound
 
 The details for each MolDs can be found below. 
-![image](https://github.com/MedChemBeyond/MacrocycleWizard/blob/master/MolD.png)
+
 
 ## Installation
-
 
 
 ### Option 1: Install from Source
@@ -50,86 +61,20 @@ pip install -e .
 
 ### Requirements
 
-MacrocycleWizard requires Python 3.7 or newer and depends on the following packages:
-
-- numpy (>=1.20.0)
-- pandas (>=1.3.5)
-- rdkit (>=2022.9.5)
-- tqdm (>=4.66.1)
-- networkx (>=2.6.3)
-- MolVS (>=0.1.1)
-- PyBioMed (>=1.0)
-- Pillow (>=9.4.0)
-- matplotlib (>=3.5.3)
-- scikit-learn (>=1.0.2)
-- scipy (>=1.7.3)
-- biopython (>=1.81)
-- mordred (>=1.2.0)
-- joblib (>=1.3.2)
+MacrocycleWizard requires Python 3.7 or newer, please refer to requirements.txt:
 
 
 ## Usage Guide
 
 ### Working with Jupyter Notebooks
 
-MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb`  for a complete demonstration. We recommend you try this notebook first to ensure the environment setup is ready.
-
-### Basic Usage
-
-```python
-# Import the MolCalculator class
-from MacrocycleWizard.MolCalculator.calculator import MolCalculator
-
-# Load your molecules (as SMILES strings)
-import pandas as pd
-df = pd.read_csv("your_molecules.csv")
-smiles_list = df['SMILES'].tolist()
-
-# Initialize the calculator
-mc = MolCalculator(smiles_list)
-
-# Calculate molecular properties
-heavy_atom_count = mc.groupc.get_C01_heavy_atom_count()
-acid_count = mc.groupi.get_I01_acid_count()
-
-# Print results
-print("Heavy atom counts:", heavy_atom_count)
-print("Acid counts:", acid_count)
-```
-
-### Generating Molecule Images
-
-```python
-from MacrocycleWizard.CreateFig.image_generator import process_molecules
-
-# Provide SMILES strings and identifiers
-smiles_list = df['SMILES'].tolist()
-id_list = df['ID'].tolist()  # Replace 'ID' with your identifier column name
-
-# Generate images
-process_molecules(smiles_list, id_list)
-# Images will be saved to: [current_directory]/Overall_images
-```
-
-
-### Analyzing Macrocycle Scaffolds
-
-```python
-from MacrocycleWizard.Scaffold.scaffold import ScaffoldAnalyzer
-
-# Initialize the scaffold analyzer
-sa = ScaffoldAnalyzer(smiles_list)
-
-# Get macrocycle ring SMILES
-ring_smiles = sa.get_J01_macrocycle_ring_smiles()
-print("Macrocycle ring SMILES:", ring_smiles)
-```
-
+MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb`  for a complete demonstration. We recommend you try this notebook first to ensure the environment setup is ready.You can also refer it to make your own python project accroding this example notebook.
 
 
 ## MolD Explainations
 
-### Group A
+### Basic Descriptors
+#### Group A
 
 - `A01_molecular_weights` to `A06_Num_Rotatable_Bonds`: Lipinski and Veber's molecular descritops.
 - `A07_ring_sizes`: The max macrocycle ring size in the MC
@@ -279,15 +224,6 @@ This might caused by low memory on your device. According tp our experience, **1
 ### ValueError: max() arg is an empty sequence
 
 ```
-Traceback (most recent call last):
-  File "MC_Neo.py", line 2955, in <module>
-    rdkit_featurizer = process(smiles_list)
-  File "MC_Neo.py", line 410, in __init__
-    self.ring_mol = [_get_macrocycle_ring_mol(mol, strip=False) for mol in tqdm(self.mols)]
-  File "MC_Neo.py", line 410, in <listcomp>
-    self.ring_mol = [_get_macrocycle_ring_mol(mol, strip=False) for mol in tqdm(self.mols)]
-  File "MC_Neo.py", line 67, in _get_macrocycle_ring_mol
-    atoms_ring = max(ri.AtomRings(), key=len)
 ValueError: max() arg is an empty sequence
 ```
 This means there is at least one compounds that has no ring at all. Please check the data.
