@@ -131,7 +131,17 @@ class MolCalculator:
           "H17_Degree_of_Unsaturation": self.grouph.get_H17_Degree_of_Unsaturation(),
           "H18_Hydrophilic_index": self.grouph.get_H18_Hydrophilic_index(), 
 
- 
+          "I01_Heteroatoms_Normalised": self.groupi.get_I01_Heteroatoms_Normalised(),
+          "I02_Ratio_Total_N_to_O": self.groupi.get_I02_Ratio_Total_N_to_O(),
+          "I03_Total_Oxygens_Normalised": self.groupi.get_I03_Total_Oxygens_Normalised(),
+          "I04_Total_Nitrogens_Normalised": self.groupi.get_I04_Total_Nitrogens_Normalised(),
+          "I05_Total_Sulfurs_Normalised": self.groupi.get_I05_Total_Sulfurs_Normalised(),
+          "I06_Total_Phosphorus_Normalised": self.groupi.get_I06_Total_Phosphorus_Normalised(),
+          "I07_Num_Other_Heteroatom_Normalised": self.groupi.get_I07_Num_Other_Heteroatom_Normalised(),
+          "I08_Num_heteroatoms_with_more_than_two_connections": self.groupi.get_I08_Num_heteroatoms_with_more_than_two_connections(),
+          "I09_Num_carbon_atoms_connected_to_at_least_two_heteroatoms": self.groupi.get_I09_Num_carbon_atoms_connected_to_at_least_two_heteroatoms(),
+          "I10_Num_bonds_connecting_two_heteroatoms": self.groupi.get_I10_Num_bonds_connecting_two_heteroatoms(),
+          "I11_Num_carbon_carbon_bonds_each_carbon_with_heteroatom": self.groupi.get_I11_Num_carbon_carbon_bonds_each_carbon_with_heteroatom(),
 
           "J01_PAINS_Count": self.groupj.get_J01_PAINS_Count(),
           "J02_Brenk_Count": self.groupj.get_J02_Brenk_Count(),
