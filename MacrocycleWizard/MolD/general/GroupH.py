@@ -22,11 +22,11 @@ class GroupH(MacrocycleCalculator):
             H02_Num_Carbon_Atoms.append(Num_Carbon_Atom)
         return H02_Num_Carbon_Atoms
     
-    def get_H02_Num_Exocyclic_Atoms(self):
+    def get_H03_Num_Exocyclic_Atoms(self):
         """
         Count Exocyclic atoms (Connect to the Ring by Multiple Bonds)
         """
-        H02_Exocyclic_Atoms = []
+        H03_Exocyclic_Atoms = []
         for mol in tqdm(self.mols):
             ring_info = mol.GetRingInfo()
             ring_atoms_set = set()
@@ -46,16 +46,16 @@ class GroupH(MacrocycleCalculator):
                     elif (end_idx in ring_atoms_set and begin_idx not in ring_atoms_set):
                         exocyclic_atoms.add(begin_idx)
 
-            H02_Exocyclic_Atoms.append(len(exocyclic_atoms))
+            H03_Exocyclic_Atoms.append(len(exocyclic_atoms))
 
-        return H02_Exocyclic_Atoms
+        return H03_Exocyclic_Atoms
 
-    def get_H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections(self):
+    def get_H04_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections(self):
         """
         Count atoms which at least two connected atoms have more than two connections
         Single:1, Double:2, Triple:3,aromatic:1.5
         """
-        H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections = []
+        H04_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections = []
         for mol in tqdm(self.mols):
             count = 0
             for atom in mol.GetAtoms():
@@ -85,18 +85,18 @@ class GroupH(MacrocycleCalculator):
                 if branched_neighbors >= 2:
                     count += 1
 
-            H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections.append(count)
+            H04_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections.append(count)
 
-        return H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections
+        return H04_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections
         
 
-    def get_H02_Num_atoms_in_conjugated_rings(self):
+    def get_H05_Num_atoms_in_conjugated_rings(self):
 
         """
         Count atoms in conjugated rings (To simplify, we define aromatic rings or rings with double bonds)
         """
 
-        H02_atoms_in_conjugated_rings = []
+        H05_atoms_in_conjugated_rings = []
         for mol in tqdm(self.mols):
             conjugated_atoms = set()
             ring_info = mol.GetRingInfo()
@@ -114,23 +114,23 @@ class GroupH(MacrocycleCalculator):
                 if is_aromatic or has_double_bond:
                     conjugated_atoms.update(ring)
 
-            H02_atoms_in_conjugated_rings.append(len(conjugated_atoms))
+            H05_atoms_in_conjugated_rings.append(len(conjugated_atoms))
 
-        return H02_atoms_in_conjugated_rings
+        return H05_atoms_in_conjugated_rings
     
-    def get_H03_Num_bonds(self):
-        H03_Num_bonds = []
+    def get_H06_Num_bonds(self):
+        H06_Num_bonds = []
         for mol in tqdm(self.mols):
             num_bonds = mol.GetNumBonds()
-            H03_Num_bonds.append(num_bonds)
-        return H03_Num_bonds
+            H06_Num_bonds.append(num_bonds)
+        return H06_Num_bonds
     
-    def get_H04_Num_bonds_with_at_least_three_connections_on_both_atoms(self):
+    def get_H07_Num_bonds_with_at_least_three_connections_on_both_atoms(self):
         """
         Count bonds where both atoms have at least three connections
         Single:1, Double:2, Triple:3,aromatic:1.5
         """
-        H04_Num_bonds_with_at_least_three_connections_on_both_atoms = []
+        H07_Num_bonds_with_at_least_three_connections_on_both_atoms = []
         for mol in tqdm(self.mols):
             count = 0
             for bond in mol.GetBonds():
@@ -154,41 +154,41 @@ class GroupH(MacrocycleCalculator):
                 if total_connections(begin_atom) >= 3 and total_connections(end_atom) >= 3:
                     count += 1
 
-            H04_Num_bonds_with_at_least_three_connections_on_both_atoms.append(count)
+            H07_Num_bonds_with_at_least_three_connections_on_both_atoms.append(count)
 
-        return H04_Num_bonds_with_at_least_three_connections_on_both_atoms
+        return H07_Num_bonds_with_at_least_three_connections_on_both_atoms
     
 
-    def get_H03_num_of_rings(self):
-        H03_num_rings = []
+    def get_H08_num_of_rings(self):
+        H08_num_rings = []
         for mol in tqdm(self.mols):
             num_ring = mol.GetRingInfo().NumRings()
-            H03_num_rings.append(num_ring)
-        return H03_num_rings
+            H08_num_rings.append(num_ring)
+        return H08_num_rings
     
-    def get_H04_num_of_aromatic_rings(self):
+    def get_H09_num_of_aromatic_rings(self):
         """
         Count aromatic rings in each molecule
         Returns:
         list: List of aromatic ring counts for each molecule
         """
-        H04_results = []
+        H09_results = []
         for mol in tqdm(self.mols):
             # Find rings where all atoms are aromatic
             aromatic_rings = [ring for ring in mol.GetRingInfo().AtomRings()
                              if all(mol.GetAtomWithIdx(idx).GetIsAromatic() for idx in ring)]
             # Count the rings for this specific molecule
-            H04_results.append(len(aromatic_rings))
-        return H04_results
+            H09_results.append(len(aromatic_rings))
+        return H09_results
     
-    def get_H05_Num_of_Hetero_Rings(self):
+    def get_H10_Num_of_Hetero_Rings(self):
         """
         Count hetero rings in each molecule
         Hetero rings are rings containing at least one heteroatom (non-carbon, non-hydrogen)
         Returns:
         list: List of hetero ring counts for each molecule
         """
-        H05_hetero_rings = []
+        H10_hetero_rings = []
         for mol in tqdm(self.mols):
             hetero_ring_count = 0
             # Get all rings in the molecule
@@ -201,15 +201,15 @@ class GroupH(MacrocycleCalculator):
                 if has_hetero:
                     hetero_ring_count += 1
             
-            H05_hetero_rings.append(hetero_ring_count)
+            H10_hetero_rings.append(hetero_ring_count)
         
-        return H05_hetero_rings
+        return H10_hetero_rings
     
-    def get_H06_Num_Simple_Rings(self):
+    def get_H11_Num_Simple_Rings(self):
         """
         A simple ring is a 1 ring without any exocyclic atoms, nor any fused or bridged rings.
         """
-        H06_Num_Simple_Rings = []
+        H11_Num_Simple_Rings = []
         for mol in tqdm(self.mols):
             ring_info = mol.GetRingInfo()
             atom_rings = ring_info.AtomRings()
@@ -250,21 +250,21 @@ class GroupH(MacrocycleCalculator):
                 if is_simple:
                     simple_ring_count += 1
             
-            H06_Num_Simple_Rings.append(simple_ring_count)
+            H11_Num_Simple_Rings.append(simple_ring_count)
         
-        return H06_Num_Simple_Rings
+        return H11_Num_Simple_Rings
     
-    def get_H07_Num_Ring_Systems(self):
+    def get_H12_Num_Ring_Systems(self):
         """
         A ring system is defined as a set of rings that are fused or bridged together, or a ring with exocyclic atoms.
         """
-        H07_Num_Ring_Systems = []
+        H12_Num_Ring_Systems = []
         for mol in tqdm(self.mols):
             ring_info = mol.GetRingInfo()
             atom_rings = ring_info.AtomRings()
             
             if len(atom_rings) == 0:
-                H07_Num_Ring_Systems.append(0)
+                H12_Num_Ring_Systems.append(0)
                 continue
             
             # Build a graph of rings where edges represent shared atoms (fused/bridged)
@@ -293,33 +293,33 @@ class GroupH(MacrocycleCalculator):
                     dfs(i)
                     ring_systems += 1
             
-            H07_Num_Ring_Systems.append(ring_systems)
+            H12_Num_Ring_Systems.append(ring_systems)
         
-        return H07_Num_Ring_Systems
+        return H12_Num_Ring_Systems
 
 
 
-    def get_H06_Num_Charged_Atoms(self):
-        H06_Num_Charged_Atoms = []
+    def get_H13_Num_Charged_Atoms(self):
+        H13_Num_Charged_Atoms = []
         for mol in tqdm(self.mols):
             Num_Charged_Atom = sum(1 for atom in mol.GetAtoms() if atom.GetFormalCharge() != 0)
-            H06_Num_Charged_Atoms.append(Num_Charged_Atom)
-        return H06_Num_Charged_Atoms
+            H13_Num_Charged_Atoms.append(Num_Charged_Atom)
+        return H13_Num_Charged_Atoms
     
-    def get_H07_Net_Charge(self):
-        H07_Net_Charge = []
+    def get_H14_Net_Charge(self):
+        H14_Net_Charge = []
         for mol in tqdm(self.mols):
             net_charge = rdmolops.GetFormalCharge(mol)
-            H07_Net_Charge.append(net_charge)
-        return H07_Net_Charge
+            H14_Net_Charge.append(net_charge)
+        return H14_Net_Charge
     
-    def get_H08_fraction_sp3_carbons(self):
+    def get_H15_fraction_sp3_carbons(self):
         """
         Calculate the fraction of sp3 hybridized carbon atoms for each molecule
         Returns:
         list: List of sp3 carbon fractions
         """
-        H08_fraction_sp3_carbons = []
+        H15_fraction_sp3_carbons = []
         for mol in tqdm(self.mols):
             sp3_carbons = 0
             total_carbons = 0
@@ -333,27 +333,27 @@ class GroupH(MacrocycleCalculator):
                 fraction_sp3_carbon = 0
             else:
                 fraction_sp3_carbon = sp3_carbons / total_carbons
-            H08_fraction_sp3_carbons.append(fraction_sp3_carbon)
-        return H08_fraction_sp3_carbons
+            H15_fraction_sp3_carbons.append(fraction_sp3_carbon)
+        return H15_fraction_sp3_carbons
     
-    def get_H09_Chiral_Centers_Normalised(self):
-        H09_Chiral_Centers_Normalised = []
+    def get_H16_Chiral_Centers_Normalised(self):
+        H16_Chiral_Centers_Normalised = []
         for i, mol in enumerate(tqdm(self.mols)):
             chiral_centers = Chem.FindMolChiralCenters(mol)
             num_chiral_centers = len(chiral_centers)
             chiral_centers_normalized = num_chiral_centers / self.HA[i]
-            H09_Chiral_Centers_Normalised.append(chiral_centers_normalized)
-        return H09_Chiral_Centers_Normalised
+            H16_Chiral_Centers_Normalised.append(chiral_centers_normalized)
+        return H16_Chiral_Centers_Normalised
     
 
-    def get_H11_Degree_of_Unsaturation(self):
+    def get_H17_Degree_of_Unsaturation(self):
         """
         Here we calculate DOU is further calculated using the (empirical) equation:
         moleculeUnsaturation = (numCarbons) – [(numHydrogens)/2] – [(numHalogens)/2]
         + [(numNitrogens)/2] + [(numPhosphorus)/2] + 1
         We considered P the same as N. Chalcogen (氧组元素) does not contribute to DOU cal.
         """
-        H11_Degree_of_Unsaturation = []
+        H17_Degree_of_Unsaturation = []
         for mol in tqdm(self.mols):
             num_carbons = sum(1 for atom in mol.GetAtoms() if atom.GetSymbol() == 'C')
             # H atoms not shown directly in the SMILES         
@@ -364,13 +364,13 @@ class GroupH(MacrocycleCalculator):
             num_Pnictogen = sum(1 for atom in mol.GetAtoms() if atom.GetSymbol() in ['N','P'])
             num_halogens = sum(1 for atom in mol.GetAtoms() if atom.GetSymbol() in ['F', 'Cl', 'Br', 'I'])
             molecule_unsaturation = (num_carbons) - (num_hydrogens/2) - (num_halogens/2) + (num_Pnictogen/2) + 1
-            H11_Degree_of_Unsaturation.append(molecule_unsaturation)
+            H17_Degree_of_Unsaturation.append(molecule_unsaturation)
             #print(num_hydrogens)
-        return H11_Degree_of_Unsaturation
+        return H17_Degree_of_Unsaturation
     
-    def get_H12_Hydrophilic_index(self):
-        H12_Hydrophilic_index = []
+    def get_H18_Hydrophilic_index(self):
+        H18_Hydrophilic_index = []
         for mol in tqdm(self.mols):
             hy = molproperty.CalculateHydrophilicityFactor(mol)
-            H12_Hydrophilic_index.append(hy)
-        return H12_Hydrophilic_index
+            H18_Hydrophilic_index.append(hy)
+        return H18_Hydrophilic_index
