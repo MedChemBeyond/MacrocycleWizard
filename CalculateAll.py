@@ -1,4 +1,5 @@
 # CalculateAll.py
+
 """
 Calculate all Molecular Descriptors (MolDs) for molecules
 Author: MacrocycleWizard

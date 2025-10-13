@@ -16,7 +16,6 @@ from .MolD.general.GroupH import GroupH
 from .MolD.general.GroupI import GroupI
 from .MolD.general.GroupJ import GroupJ
 from .MolD.general.GroupK import GroupK
-# from .MolD.general.GroupL import GroupL  # Uncomment when ready
 
 
 class MacrocycleWizard:

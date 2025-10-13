@@ -1,4 +1,4 @@
-"""MacrocycleWizard/MolD/Base.py"""
+"""MacrocycleWizard/Base.py"""
 import os
 import sys
 import glob
