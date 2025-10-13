@@ -205,7 +205,8 @@ def _get_macrocycle_bridge_rings_count(mol):
     return len(bridge_rings)
 
 def _get_chemically_relevant_rings(mol):
-    sssr = Chem.GetSSSR(mol)
+    #sssr = Chem.GetSSSR(mol)
+    sssr = mol.GetRingInfo().AtomRings() 
     chem_rings = []
     covered_bonds = set()
     

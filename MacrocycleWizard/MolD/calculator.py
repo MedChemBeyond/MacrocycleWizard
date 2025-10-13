@@ -14,7 +14,7 @@ from .general.GroupH import GroupH
 from .general.GroupI import GroupI
 from .general.GroupJ import GroupJ
 from .general.GroupK import GroupK
-#from .general.GroupL import GroupL
+
 
 
 class MolCalculator:
@@ -30,7 +30,6 @@ class MolCalculator:
         self.groupi = GroupI(smiles_list)
         self.groupj = GroupJ(smiles_list)
         self.groupk = GroupK(smiles_list)
-        #self.groupl = GroupL(smiles_list)
 
     def calculate_all(self):
         result_df = pd.DataFrame({
@@ -49,8 +48,8 @@ class MolCalculator:
           "B04_rComplxC": self.groupb.get_B04_rComplxC(),
           "B05_rComplxHet": self.groupb.get_B05_rComplxHet(),
           "B06_Macrocycle_Amide_Ratio": self.groupb.get_B06_macrocycle_amide_ratio(),
-          #"B07_Num_Other_Macrocycle": self.groupb.get_B07_Num_Other_Macrocycle(),
-          #"B08_Num_Exocyclic_Atom": self.groupb.get_B08_Num_Exocyclic_Atom(),
+          "B07_Num_Other_Macrocycle": self.groupb.get_B07_Num_Other_Macrocycle(),
+          "B08_Num_Exocyclic_Atom": self.groupb.get_B08_Num_Macrocycle_Exocyclic_Atom(),
 
           "C01_Ring_Hetero_Normalised": self.groupc.get_C01_Ring_Hetero_Normalised(),
           "C02_Ring_Oxygens_Normalised": self.groupc.get_C02_Ring_Oxygens_Normalised(),
@@ -61,7 +60,6 @@ class MolCalculator:
           "C07_Sub_Amide_Count": self.groupc.get_C07_sub_amide_count(),
           "C08_Overall_Amide_Count": self.groupc.get_C08_overall_amide_count(),
           "C09_Macrocycle_Free_Amide_Ratio": self.groupc.get_C09_macrocycle_free_amide_ratio(),
-          #"C10_Ring_OtherHeteroatoms_Normalised": self.groupc.get_C10_Ring_OtherHeteroatoms_Normalised(),
 
           "D01_Substituent_Fsp3": self.groupd.get_D01_Substituent_Fsp3(),
           "D02_Sub_Flexibility_Fraction": self.groupd.get_D02_Sub_Flexibility_Fraction(),
