@@ -17,6 +17,7 @@ from .MolD.general.GroupI import GroupI
 from .MolD.general.GroupJ import GroupJ
 from .MolD.general.GroupK import GroupK
 from .Onion.Onion import OnionAnalyzer
+from .CreateFig.FigGenerator import MoleculeVisualizer
 
 class MacrocycleWizard:
     """Main interface class for managing all descriptor calculations"""
@@ -45,7 +46,8 @@ class MacrocycleWizard:
         self._groupj = None
         self._groupk = None
         self._onion = None
-        # self._groupl = None  # Uncomment when ready
+        self._CreateFig = None
+
     
     # ==================== Basic Group ====================
     @property
@@ -195,6 +197,13 @@ class MacrocycleWizard:
     def Onion(self):
         """Onion is an alias for onion"""
         return self.onion
+    # ==================== CreateFig Module ====================
+
+    @property
+    def CreateFig(self):
+        if self._CreateFig is None:
+            self._CreateFig = MoleculeVisualizer(self.smiles_list)
+        return self._CreateFig
 
 
 __all__ = [
@@ -205,5 +214,6 @@ __all__ = [
     'GroupA', 'GroupB', 'GroupC', 'GroupD', 'GroupE', 'GroupF', 'GroupG',
     'GroupH', 'GroupI', 'GroupJ', 'GroupK',
     
-    'OnionAnalyzer'
+    'OnionAnalyzer',
+     'MoleculeVisualizer',
 ]
