@@ -15,6 +15,13 @@ class GroupI(MacrocycleCalculator):
     In the overall molecule layer only count N,O,S,P.
     As F and Cl is not likely to be in macrocycle ring.So we only count them in Group E.
     """
+    def get_H10_Heteroatoms_Normalised(self):
+        H10_Heteroatoms_Normalised = []
+        for mol,ha in tqdm(zip(self.mols, self.HA)):
+            hetero_atmo = Chem.rdMolDescriptors.CalcNumHeteroatoms(mol)
+            hetero_atmo_normalised = hetero_atmo/ha
+            H10_Heteroatoms_Normalised.append(hetero_atmo_normalised)
+        return H10_Heteroatoms_Normalised
     
     def get_I01_Ratio_Total_N_to_O(self):
         """

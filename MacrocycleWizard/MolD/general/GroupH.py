@@ -21,6 +21,103 @@ class GroupH(MacrocycleCalculator):
             Num_Carbon_Atom = sum(1 for atom in mol.GetAtoms() if atom.GetSymbol() == 'C')
             H02_Num_Carbon_Atoms.append(Num_Carbon_Atom)
         return H02_Num_Carbon_Atoms
+    
+    def get_H02_Num_Exocyclic_Atoms(self):
+        """
+        Count Exocyclic atoms (Connect to the Ring by Multiple Bonds)
+        """
+        H02_Exocyclic_Atoms = []
+        for mol in tqdm(self.mols):
+            ring_info = mol.GetRingInfo()
+            ring_atoms_set = set()
+            for ring in ring_info.AtomRings():
+                ring_atoms_set.update(ring)
+
+            exocyclic_atoms = set()
+            for bond in mol.GetBonds():
+                begin_idx = bond.GetBeginAtomIdx()
+                end_idx = bond.GetEndAtomIdx()
+                # Check if the bond is a multiple bond (double or triple)
+                bond_type = bond.GetBondType()
+                if bond_type == Chem.BondType.DOUBLE or bond_type == Chem.BondType.TRIPLE:
+                    # One atom in ring, one atom outside
+                    if (begin_idx in ring_atoms_set and end_idx not in ring_atoms_set):
+                        exocyclic_atoms.add(end_idx)
+                    elif (end_idx in ring_atoms_set and begin_idx not in ring_atoms_set):
+                        exocyclic_atoms.add(begin_idx)
+
+            H02_Exocyclic_Atoms.append(len(exocyclic_atoms))
+
+        return H02_Exocyclic_Atoms
+
+    def get_H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections(self):
+        """
+        Count atoms which at least two connected atoms have more than two connections
+        Single:1, Double:2, Triple:3,aromatic:1.5
+        """
+        H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections = []
+        for mol in tqdm(self.mols):
+            count = 0
+            for atom in mol.GetAtoms():
+                # Get neighbor atoms
+                neighbors = atom.GetNeighbors()
+
+                # Count how many neighbors have more than 2 connections
+                branched_neighbors = 0
+                for neighbor in neighbors:
+                    # Calculate total connections for this neighbor
+                    total_connections = 0
+                    for bond in neighbor.GetBonds():
+                        bond_type = bond.GetBondType()
+                        if bond_type == Chem.BondType.SINGLE:
+                            total_connections += 1
+                        elif bond_type == Chem.BondType.DOUBLE:
+                            total_connections += 2
+                        elif bond_type == Chem.BondType.TRIPLE:
+                            total_connections += 3
+                        elif bond_type == Chem.BondType.AROMATIC:
+                            total_connections += 1.5
+
+                    if total_connections > 2:
+                        branched_neighbors += 1
+
+                # Check if at least 2 neighbors have more than 2 connections
+                if branched_neighbors >= 2:
+                    count += 1
+
+            H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections.append(count)
+
+        return H02_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections
+        
+
+    def get_H02_Num_atoms_in_conjugated_rings(self):
+
+        """
+        Count atoms in conjugated rings (To simplify, we define aromatic rings or rings with double bonds)
+        """
+
+        H02_atoms_in_conjugated_rings = []
+        for mol in tqdm(self.mols):
+            conjugated_atoms = set()
+            ring_info = mol.GetRingInfo()
+
+            for ring in ring_info.AtomRings():
+                is_aromatic = all(mol.GetAtomWithIdx(idx).GetIsAromatic() for idx in ring)
+                has_double_bond = False
+                for i in range(len(ring)):
+                    atom1_idx = ring[i]
+                    atom2_idx = ring[(i + 1) % len(ring)]
+                    bond = mol.GetBondBetweenAtoms(atom1_idx, atom2_idx)
+                    if bond and bond.GetBondType() == Chem.BondType.DOUBLE:
+                        has_double_bond = True
+                        break
+                if is_aromatic or has_double_bond:
+                    conjugated_atoms.update(ring)
+
+            H02_atoms_in_conjugated_rings.append(len(conjugated_atoms))
+
+        return H02_atoms_in_conjugated_rings
+    
 
     def get_H03_num_of_rings(self):
         H03_num_rings = []
@@ -44,9 +141,31 @@ class GroupH(MacrocycleCalculator):
             H04_results.append(len(aromatic_rings))
         return H04_results
     
-    #def get_H05_Num_of_Hetero_Rings():
-    #    H05_hetero_rings = []
-    #    return H05_hetero_rings
+    def get_H05_Num_of_Hetero_Rings(self):
+        """
+        Count hetero rings in each molecule
+        Hetero rings are rings containing at least one heteroatom (non-carbon, non-hydrogen)
+        Returns:
+        list: List of hetero ring counts for each molecule
+        """
+        H05_hetero_rings = []
+        for mol in tqdm(self.mols):
+            hetero_ring_count = 0
+            # Get all rings in the molecule
+            rings = mol.GetRingInfo().AtomRings()
+            
+            for ring in rings:
+                # Check if ring contains at least one heteroatom
+                has_hetero = any(mol.GetAtomWithIdx(idx).GetSymbol() not in ['C', 'H'] 
+                               for idx in ring)
+                if has_hetero:
+                    hetero_ring_count += 1
+            
+            H05_hetero_rings.append(hetero_ring_count)
+        
+        return H05_hetero_rings
+    
+
 
     def get_H06_Num_Charged_Atoms(self):
         H06_Num_Charged_Atoms = []
@@ -94,14 +213,7 @@ class GroupH(MacrocycleCalculator):
             H09_Chiral_Centers_Normalised.append(chiral_centers_normalized)
         return H09_Chiral_Centers_Normalised
     
-    def get_H10_Heteroatoms_Normalised(self):
-        H10_Heteroatoms_Normalised = []
-        for mol,ha in tqdm(zip(self.mols, self.HA)):
-            hetero_atmo = Chem.rdMolDescriptors.CalcNumHeteroatoms(mol)
-            hetero_atmo_normalised = hetero_atmo/ha
-            H10_Heteroatoms_Normalised.append(hetero_atmo_normalised)
-        return H10_Heteroatoms_Normalised
-    
+
     def get_H11_Degree_of_Unsaturation(self):
         """
         Here we calculate DOU is further calculated using the (empirical) equation:
