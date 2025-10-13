@@ -118,6 +118,46 @@ class GroupH(MacrocycleCalculator):
 
         return H02_atoms_in_conjugated_rings
     
+    def get_H03_Num_bonds(self):
+        H03_Num_bonds = []
+        for mol in tqdm(self.mols):
+            num_bonds = mol.GetNumBonds()
+            H03_Num_bonds.append(num_bonds)
+        return H03_Num_bonds
+    
+    def get_H04_Num_bonds_with_at_least_three_connections_on_both_atoms(self):
+        """
+        Count bonds where both atoms have at least three connections
+        Single:1, Double:2, Triple:3,aromatic:1.5
+        """
+        H04_Num_bonds_with_at_least_three_connections_on_both_atoms = []
+        for mol in tqdm(self.mols):
+            count = 0
+            for bond in mol.GetBonds():
+                begin_atom = bond.GetBeginAtom()
+                end_atom = bond.GetEndAtom()
+
+                def total_connections(atom):
+                    connections = 0
+                    for b in atom.GetBonds():
+                        bond_type = b.GetBondType()
+                        if bond_type == Chem.BondType.SINGLE:
+                            connections += 1
+                        elif bond_type == Chem.BondType.DOUBLE:
+                            connections += 2
+                        elif bond_type == Chem.BondType.TRIPLE:
+                            connections += 3
+                        elif bond_type == Chem.BondType.AROMATIC:
+                            connections += 1.5
+                    return connections
+
+                if total_connections(begin_atom) >= 3 and total_connections(end_atom) >= 3:
+                    count += 1
+
+            H04_Num_bonds_with_at_least_three_connections_on_both_atoms.append(count)
+
+        return H04_Num_bonds_with_at_least_three_connections_on_both_atoms
+    
 
     def get_H03_num_of_rings(self):
         H03_num_rings = []
