@@ -205,6 +205,98 @@ class GroupH(MacrocycleCalculator):
         
         return H05_hetero_rings
     
+    def get_H06_Num_Simple_Rings(self):
+        """
+        A simple ring is a 1 ring without any exocyclic atoms, nor any fused or bridged rings.
+        """
+        H06_Num_Simple_Rings = []
+        for mol in tqdm(self.mols):
+            ring_info = mol.GetRingInfo()
+            atom_rings = ring_info.AtomRings()
+            
+            simple_ring_count = 0
+            
+            for ring in atom_rings:
+                ring_set = set(ring)
+                is_simple = True
+                
+                # Check if this ring shares atoms with other rings (fused/bridged)
+                for other_ring in atom_rings:
+                    if ring == other_ring:
+                        continue
+                    other_ring_set = set(other_ring)
+                    if ring_set & other_ring_set:  # If there's any shared atoms
+                        is_simple = False
+                        break
+                    
+                if not is_simple:
+                    continue
+                
+                # Check for exocyclic atoms (atoms connected by multiple bonds to ring atoms)
+                for bond in mol.GetBonds():
+                    begin_idx = bond.GetBeginAtomIdx()
+                    end_idx = bond.GetEndAtomIdx()
+                    bond_type = bond.GetBondType()
+                    
+                    if bond_type == Chem.BondType.DOUBLE or bond_type == Chem.BondType.TRIPLE:
+                        # One atom in ring, one atom outside
+                        if (begin_idx in ring_set and end_idx not in ring_set):
+                            is_simple = False
+                            break
+                        elif (end_idx in ring_set and begin_idx not in ring_set):
+                            is_simple = False
+                            break
+                        
+                if is_simple:
+                    simple_ring_count += 1
+            
+            H06_Num_Simple_Rings.append(simple_ring_count)
+        
+        return H06_Num_Simple_Rings
+    
+    def get_H07_Num_Ring_Systems(self):
+        """
+        A ring system is defined as a set of rings that are fused or bridged together, or a ring with exocyclic atoms.
+        """
+        H07_Num_Ring_Systems = []
+        for mol in tqdm(self.mols):
+            ring_info = mol.GetRingInfo()
+            atom_rings = ring_info.AtomRings()
+            
+            if len(atom_rings) == 0:
+                H07_Num_Ring_Systems.append(0)
+                continue
+            
+            # Build a graph of rings where edges represent shared atoms (fused/bridged)
+            ring_graph = {i: set() for i in range(len(atom_rings))}
+            
+            for i in range(len(atom_rings)):
+                for j in range(i + 1, len(atom_rings)):
+                    ring_i = set(atom_rings[i])
+                    ring_j = set(atom_rings[j])
+                    if ring_i & ring_j:  # If rings share atoms (fused/bridged)
+                        ring_graph[i].add(j)
+                        ring_graph[j].add(i)
+            
+            # Find connected components (ring systems) using DFS
+            visited = set()
+            ring_systems = 0
+            
+            def dfs(ring_idx):
+                visited.add(ring_idx)
+                for neighbor in ring_graph[ring_idx]:
+                    if neighbor not in visited:
+                        dfs(neighbor)
+            
+            for i in range(len(atom_rings)):
+                if i not in visited:
+                    dfs(i)
+                    ring_systems += 1
+            
+            H07_Num_Ring_Systems.append(ring_systems)
+        
+        return H07_Num_Ring_Systems
+
 
 
     def get_H06_Num_Charged_Atoms(self):
