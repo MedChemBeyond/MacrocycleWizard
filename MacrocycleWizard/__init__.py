@@ -16,7 +16,7 @@ from .MolD.general.GroupH import GroupH
 from .MolD.general.GroupI import GroupI
 from .MolD.general.GroupJ import GroupJ
 from .MolD.general.GroupK import GroupK
-
+from .Onion.Onion import OnionAnalyzer
 
 class MacrocycleWizard:
     """Main interface class for managing all descriptor calculations"""
@@ -44,6 +44,7 @@ class MacrocycleWizard:
         self._groupi = None
         self._groupj = None
         self._groupk = None
+        self._onion = None
         # self._groupl = None  # Uncomment when ready
     
     # ==================== Basic Group ====================
@@ -181,12 +182,19 @@ class MacrocycleWizard:
         """TopoConn is an alias for groupk"""
         return self.groupk
     
-    # @property
-    # def groupl(self):
-    #     """Lazy initialization of GroupL"""
-    #     if self._groupl is None:
-    #         self._groupl = GroupL(self.smiles_list)
-    #     return self._groupl
+# ==================== Onion Module ====================
+    
+    @property
+    def onion(self):
+        """Lazy initialization of OnionAnalyzer"""
+        if self._onion is None:
+            self._onion = OnionAnalyzer(self.smiles_list)
+        return self._onion
+    
+    @property
+    def Onion(self):
+        """Onion is an alias for onion"""
+        return self.onion
 
 
 __all__ = [
@@ -196,5 +204,6 @@ __all__ = [
     # All group classes
     'GroupA', 'GroupB', 'GroupC', 'GroupD', 'GroupE', 'GroupF', 'GroupG',
     'GroupH', 'GroupI', 'GroupJ', 'GroupK',
-    # 'GroupL'
+    
+    'OnionAnalyzer'
 ]
