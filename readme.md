@@ -74,11 +74,169 @@ MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.
 ## MolD Explainations
 
 ### Basic Descriptors
-#### Group A
-
+#### Group A：Basic Descriptors
 - `A01_molecular_weights` to `A06_Num_Rotatable_Bonds`: Lipinski and Veber's molecular descritops.
 - `A07_ring_sizes`: The max macrocycle ring size in the MC
 - `A08_Kier_index`: Kier's flexibility index, as know as Phi or Φ. See more on [Kier's et al.,1997](https://onlinelibrary.wiley.com/doi/abs/10.1002/qsar.19890080307)
+
+### Macrocycle Specific Descriptors
+#### Group B: Macrocycle Ring Structural Descriptors
+- `B01_Normalised_Ring_Size`: Ring size normalised by total heavy atom count
+- `B02_Macrocycle_Fsp3`: Fraction of sp³ hybridised carbon atoms in the macrocycle
+- `B03_Ring_Chiral_Centers_Normalised`:Count of atoms in the main MC ring that are chiral centers, normalized for overall ring size
+- `B04_rComplxC`:Carbon-based Ring complexity index. See details in [Supplementary files of Viarengo-Baker et al., 2021](https://www.rsc.org/suppdata/d0/sc/d0sc05788f/d0sc05788f1.pdf)
+- `B05_rComplxHet`: Ring complexity index considering all atoms. See details in [Supplementary files of Viarengo-Baker et al., 2021](https://www.rsc.org/suppdata/d0/sc/d0sc05788f/d0sc05788f1.pdf)
+- `B06_Macrocycle_Amide_Ratio`:A relevant and intuitive descriptor of the peptidic nature of macrocycles. See details in [Feng et al., 2025](https://www.nature.com/articles/s41597-024-04302-z)
+- `B07_Num_Other_Macrocycle`: The number of macrocycle ring other than the lagrest macrocycle ring.
+- `B08_Num_Exocyclic_Atom`: The number of the atoms connected by multiple bonds to the main macrocycle ring.
+
+#### Group C: Macrocycle Ring Heteroatoms Descriptors
+- `C01_Ring_Hetero_Normalised`
+- `C02_Ring_Oxygens_Normalised`,`C03_Ring_Nitrogens_Normalised`,`C04_Ring_Sulfurs_Normalised`: Number of O, N, S atoms in the macrocycle ring normalised by the macrocycle ring size.
+- `C05_Ring_Nitrogens_over_Oxygens`:Ratio of N to O atoms in the macrocycle ring.
+- `C06_Free_Amide_Count`,`C07_Sub_Amide_Count`,`C08_Overall_Amide_Count`,`C09_Macrocycle_Free_Amide_Ratio`:Please check the definition in [Supplementary information of Feng et al., 2025](https://static-content.springer.com/esm/art%3A10.1038%2Fs41597-024-04302-z/MediaObjects/41597_2024_4302_MOESM1_ESM.docx)
+  
+
+#### Group D: Macrocycle Fragment Structural Descriptors
+- `D01_Substituent_Fsp3`:Fraction of sp³ carbons in substituents
+- `D02_Sub_Flexibility_Fraction`:Measure of substituent flexibility
+- `D03_Frag_RigidB`:Count of rigid bonds connecting ring to substituents
+- `D04_Num_Large_Substituents`:Number of substituents with ≥5 heavy atoms
+- `D05_Num_Small_Substituents`:Number of substituents with 2-4 heavy atoms
+- `D06_Normalised_Sub_HA`:Ratio of substituent heavy atoms to total heavy atoms
+- `D07_Normalised_Num_Sub_MRS`:Ratio of substituent count to macrocycle ring size
+- `D08_Normalised_Num_Periph_MRS`:Ratio of peripheral atoms to macrocycle ring size
+- `D09_Max_Substituent_Size`,`D10_Min_Substituent_Size`,`D11_Mean_Substituent_Size`,`D12_Substituent_Size_StdDev`, `D13_Substituent_Size_CV`:Statistical measures of substituent size (max, min, mean, StdDev, CV)
+- `D14_Max_Gap_Size`,`D15_Min_Gap_Size`,`D16_Mean_Gap_Size`,`D17_Gap_Size_StdDev`,`D18_Gap_Size_CV`:Statistical measures of gap sizes between substituted positions(max, min, mean, StdDev, CV)
+  
+![image](https://github.com/MedChemBeyond/MacrocycleWizard/readme_img/1.png)
+
+
+#### Group E: Macrocycle Fragment Heteroatoms Descriptors
+- `E01_SubHetero_over_SubHA`: Ratio of the number of heteroatoms in substituent over the overall heavy atoms in substituent
+- `E02_PeriphHetero_over_PeriphHA`: Ratio of the number of heteroatoms in peripheral over the overall heavy atoms in peripheral
+- `E03_Ratio_Sub_N_to_O`
+- `E04_Ratio_Periph_N_to_O`
+- `E05_SubO_over_SubHA`
+- `E06_PeriphO_over_PeriphHA`
+- `E07_SubN_over_SubHA`
+- `E08_PeriphN_over_PeriphHA`
+- `E09_SubP_over_SubHA`
+- `E10_PeriphP_over_PeriphHA`
+- `E11_SubS_over_SubHA`
+- `E12_PeriphS_over_PeriphHA`
+- `E13_SubF_over_SubHA`
+- `E14_PeriphF_over_PeriphHA`
+- `E15_SubCl_over_SubHA`
+- `E16_PeriphCl_over_PeriphHA`
+
+#### Group F: The Ring interactions with the MC RINGs related molecular descriptors.
+- `F01_Spiro_atom_Normalised`
+- `F02_Fused_bond_Normalised`
+- `F03_Bridgehead_atoms_Normalised`
+- `F04_Bridge_Rings_Normalised`
+- `F05_Bridge_Atoms_Normalised`
+- `F06_Restricted_Fraction`
+
+#### Group G: Macrocycle Ring Topological and Connectivity Descriptors
+- `G01_Weiner_Ring`
+- `G02_Harary_Ring`
+- `G03_Balaban_Ring`
+- `G04_BertzCT_Ring`
+- `G05_Xu_Ring`
+
+### General Molecular Descriptors
+#### Group H: General Macrocyclic Compound Descriptors
+- `H01_heavy_atom_count`
+- `H02_Num_Carbon_Atoms`
+- `H03_Num_Exocyclic_Atoms`
+- `H04_Num_atoms_at_least_two_connected_atoms_have_more_than_two_connections`
+- `H05_Num_atoms_in_conjugated_rings`
+- `H06_Num_bonds`
+- `H07_Num_bonds_with_at_least_three_connections_on_both_atoms`
+- `H08_num_of_rings`
+- `H09_num_of_aromatic_rings`
+- `H10_Num_of_Hetero_Rings`
+- `H11_Num_Simple_Rings`
+- `H12_Num_Ring_Systems`
+- `H13_Num_Charged_Atoms`
+- `H14_Net_Charge`
+- `H15_fraction_sp3_carbons`
+- `H16_Chiral_Centers_Normalised`
+- `H17_Degree_of_Unsaturation`
+- `H18_Hydrophilic_index`
+
+#### Group I: General Macrocyclic Compound Heteroatoms Descriptors
+- `I01_Heteroatoms_Normalised`
+- `I02_Ratio_Total_N_to_O`
+- `I03_Total_Oxygens_Normalised`
+- `I04_Total_Nitrogens_Normalised`
+- `I05_Total_Sulfurs_Normalised`
+- `I06_Total_Phosphorus_Normalised`
+- `I07_Num_Other_Heteroatom_Normalised`
+- `I08_Num_heteroatoms_with_more_than_two_connections`
+- `I09_Num_carbon_atoms_connected_to_at_least_two_heteroatoms`
+- `I10_Num_bonds_connecting_two_heteroatoms`
+- `I11_Num_carbon_carbon_bonds_each_carbon_with_heteroatom`
+
+#### Group J: Number of Common Functional Groups and Rings in General Macrocyclic Compound
+- `J01_PAINS_Count`
+- `J02_Brenk_Count`
+- `J03_NIH_Count`
+- `J04_Num_Alkyl_Groups`
+- `J05_Num_ethers`
+- `J06_Num_tertiary_amines`
+- `J07_Num_secondary_amines`
+- `J08_Num_aliphatic_alcohols`
+- `J09_Num_carboxylic_acids`
+- `J10_Num_aromatic_carbonyls`
+- `J11_Num_aromatic_hydroxyls`
+- `J12_Num_sulfonamides`
+- `J13_Num_aromatic_amines`
+- `J14_Num_aliphatic_amines`
+- `J15_Num_esters`
+- `J16_Num_alkenes`
+- `J17_Num_ketones`
+- `J18_Num_ureas`
+- `J19_Num_thioethers`
+- `J20_Num_nitriles`
+- `J21_Num_carbamates`
+- `J22_Num_sulfones`
+- `J23_Num_guanidines`
+- `J24_Pyranose_Count`
+- `J25_Benzene_Count`
+- `J26_Pyridine_Count`
+- `J27_Piperidine_Count`
+- `J28_Piperazine_Count`
+- `J29_Indole_Count`
+- `J30_Pyrrolidine_Count`
+- `J31_Pyridazine_Count`
+- `J32_Imidazole_Count`
+- `J33_Cyclohexane_Count`
+- `J34_Pyrazole_Count`
+- `J35_Cyclopropane_Count`
+- `J36_Quinoline_Count`
+- `J37_Thiazole_Count`
+- `J38_Naphthalene_Count`
+- `J39_Morpholine_Count`
+- `J40_Thiophene_Count`
+- `J41_Tetrahydropyran_Count`
+- `J42_Benzimidazole_Count`
+- `J43_Triazole_124_Count`
+- `J44_Tetrahydrofuran_Count`
+
+#### Group K: Topological and Connectivity Descriptors of General Macrocyclic Compound
+- `K01_Weiner`
+- `K02_Harary`
+- `K03_Balaban`
+- `K04_BertzCT`
+- `K05_Xu`
+- `K06_Petitjean`
+- `K07_Zagreb1`
+- `K08_Zagreb2`
+
+
+===========Older Version============
   
 ### Group B
 

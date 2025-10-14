@@ -13,6 +13,7 @@ class GroupD(MacrocycleCalculator):
     def get_D01_Substituent_Fsp3(self):
         """
         Calculate the Substituent Fsp3: Fraction of substituent carbons that are sp3 hybridized
+        Note: Only considers substituents (fragments with ≥2 heavy atoms)
         Returns:
             list: List of Substituent Fsp3 values for each molecule
         """
@@ -20,12 +21,13 @@ class GroupD(MacrocycleCalculator):
         for fragments in tqdm(self.fragment_smiles):
             num_substituent_carbons = 0
             num_substituent_sp3_carbons = 0
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:
-                    # Consider only substituents (fragments with at least 2 heavy atoms)
-                    if HeavyAtomCount(fragment_mol) >= 2:
-                        for atom in fragment_mol.GetAtoms():
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Only consider substituents (≥2 heavy atoms)
+                    if frag_heavy_atoms >= 2:
+                        for atom in frag_mol.GetAtoms():
                             if atom.GetSymbol() == 'C':
                                 num_substituent_carbons += 1
                                 if atom.GetHybridization() == Chem.HybridizationType.SP3:
@@ -40,7 +42,9 @@ class GroupD(MacrocycleCalculator):
     
     def get_D02_Sub_Flexibility_Fraction(self):
         '''
-        subFlexibility = ((numRotatableBonds)+1)/(HA-N-numPeripheralAtoms+1)
+        Calculate substituent flexibility fraction
+        Formula: subFlexibility = ((numRotatableBonds)+1)/(HA-N-numPeripheralAtoms+1)
+        where N is the macrocycle ring size
         '''
         D02_Sub_Flexibility_Fraction = []
         for mol, ha, ring_size, fragments in tqdm(zip(self.mols,
@@ -48,11 +52,12 @@ class GroupD(MacrocycleCalculator):
                                                         self.ring_size, 
                                                         self.fragment_smiles)):
             peripheral_count = 0
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:
-                    substituent_atoms = HeavyAtomCount(fragment_mol)
-                    if substituent_atoms == 1:
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Count peripherals (=1 heavy atom)
+                    if frag_heavy_atoms == 1:
                         peripheral_count += 1
             
             subFlexibility = (Descriptors.NumRotatableBonds(mol)+1)/(ha-ring_size-peripheral_count+1)
@@ -60,12 +65,12 @@ class GroupD(MacrocycleCalculator):
         
         return D02_Sub_Flexibility_Fraction
     
-    def get_D03_Sub_RigidB(self):
+    def get_D03_Frag_RigidB(self):
         '''
-        Count the non-rotatable bonds linking the macrocycle ring and fragment.
+        Count the non-rotatable bonds linking the macrocycle ring and all fragments.
         Calculated as total bonds between macrocycle and fragments minus rotatable bonds.
         '''
-        D03_Sub_RigidB = []
+        D03_Frag_RigidB = []
         for mol in tqdm(self.mols):
             # Get the macrocycle ring atoms
             _, macrocycle_atoms = _get_macrocycle_ring_mol_2(mol)
@@ -77,7 +82,7 @@ class GroupD(MacrocycleCalculator):
             for bond in mol.GetBonds():
                 begin_idx = bond.GetBeginAtomIdx()
                 end_idx = bond.GetEndAtomIdx()
-                # Check if bond connects ring to non-ring
+                # Check if bond connects ring to non-ring (i.e., to fragments)
                 if (begin_idx in macrocycle_atoms_set and end_idx not in macrocycle_atoms_set) or \
                    (end_idx in macrocycle_atoms_set and begin_idx not in macrocycle_atoms_set):
                     # Count total links
@@ -90,64 +95,83 @@ class GroupD(MacrocycleCalculator):
                         rotatable_count += 1
             # Rigid bonds = total bonds - rotatable bonds
             rigid_count = total_link_count - rotatable_count
-            D03_Sub_RigidB.append(rigid_count)
-        return D03_Sub_RigidB
+            D03_Frag_RigidB.append(rigid_count)
+        return D03_Frag_RigidB
         
     def get_D04_Num_Large_Substituents(self):
+        """
+        Count the number of large substituents (≥5 heavy atoms)
+        """
         D04_Num_Large_Substituents = []
         for fragments in tqdm(self.fragment_smiles):
             large_substituents = []
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:
-                    substituent_atoms = HeavyAtomCount(fragment_mol)
-                    if substituent_atoms >= 5:
-                        large_substituents.append(substituent_atoms)
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Large substituents: ≥5 heavy atoms
+                    if frag_heavy_atoms >= 5:
+                        large_substituents.append(frag_heavy_atoms)
             count_LargeSubs = len(large_substituents)
             D04_Num_Large_Substituents.append(count_LargeSubs)
         return D04_Num_Large_Substituents
     
     def get_D05_Num_Small_Substituents(self):
+        """
+        Count the number of small substituents (2-4 heavy atoms)
+        """
         D05_Small_Substituents = []
         for fragments in tqdm(self.fragment_smiles):
             small_substituents = []
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:
-                    substituent_atoms = HeavyAtomCount(fragment_mol)
-                    if 2 <= substituent_atoms <= 4:
-                        small_substituents.append(substituent_atoms)
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Small substituents: 2-4 heavy atoms
+                    if 2 <= frag_heavy_atoms <= 4:
+                        small_substituents.append(frag_heavy_atoms)
             count_SmallSubs = len(small_substituents)
             D05_Small_Substituents.append(count_SmallSubs)
         return D05_Small_Substituents
     
     def get_D06_Normalised_Sub_HA(self):
+        """
+        Calculate normalized substituent heavy atoms
+        Formula: (Sum of heavy atoms in all substituents) / (Total heavy atoms)
+        Note: Only counts substituents (≥2 heavy atoms)
+        """
         D06_Normalised_Sub_HAs = []
         for i, fragments in enumerate(tqdm(self.fragment_smiles)):
-            sum_fragments_heavy_atoms = 0
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:  
-                    substituent_atoms = HeavyAtomCount(fragment_mol)
-                    if substituent_atoms >= 2: 
-                        sum_fragments_heavy_atoms += substituent_atoms
+            sum_substituent_heavy_atoms = 0
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:  
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Only count substituents (≥2 heavy atoms)
+                    if frag_heavy_atoms >= 2: 
+                        sum_substituent_heavy_atoms += frag_heavy_atoms
             if self.HA[i] > 0: 
-                normalized_value = sum_fragments_heavy_atoms / self.HA[i]
+                normalized_value = sum_substituent_heavy_atoms / self.HA[i]
             else:
                 normalized_value = 0
             D06_Normalised_Sub_HAs.append(normalized_value)
         return D06_Normalised_Sub_HAs
     
     def get_D07_Normalised_Num_Sub_MRS(self):
-        """Total Number of Sub over MRS"""
+        """
+        Calculate normalized number of substituents
+        Formula: (Number of substituents) / (Macrocycle ring size)
+        Note: Only counts substituents (≥2 heavy atoms)
+        """
         D07_Normalised_Num_Sub_MRSs = []
         for i, (fragments, ring_size) in enumerate(tqdm(zip(self.fragment_smiles, self.ring_size))):
             substituents_count = 0
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:
-                    substituent_atoms = HeavyAtomCount(fragment_mol)
-                    if substituent_atoms >= 2:
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Only count substituents (≥2 heavy atoms)
+                    if frag_heavy_atoms >= 2:
                         substituents_count += 1
             if ring_size > 0:  
                 normalised_num_sub_mrs = substituents_count / ring_size
@@ -157,55 +181,68 @@ class GroupD(MacrocycleCalculator):
         return D07_Normalised_Num_Sub_MRSs
     
     def get_D08_Normalised_Num_Periph_MRS(self):
-        """Total Number of Periph over MRS"""
+        """
+        Calculate normalized number of peripherals
+        Formula: (Number of peripherals) / (Macrocycle ring size)
+        Note: Only counts peripherals (=1 heavy atom)
+        """
         D08_Normalised_Num_Periph_MRSs = []
         for i, (fragments, ring_size) in enumerate(tqdm(zip(self.fragment_smiles, self.ring_size))):
             peripheral_count = 0
-            for fragment_smi in fragments:
-                fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                if fragment_mol:
-                    substituent_atoms = HeavyAtomCount(fragment_mol)
-                    if substituent_atoms == 1:
+            for frag_smi in fragments:
+                frag_mol = Chem.MolFromSmiles(frag_smi)
+                if frag_mol:
+                    frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                    # Only count peripherals (=1 heavy atom)
+                    if frag_heavy_atoms == 1:
                         peripheral_count += 1
             if ring_size > 0:  
-                normalised_num_sub_mrs = peripheral_count / ring_size
+                normalised_num_periph_mrs = peripheral_count / ring_size
             else:
-                normalised_num_sub_mrs = 0
-            D08_Normalised_Num_Periph_MRSs.append(normalised_num_sub_mrs)
+                normalised_num_periph_mrs = 0
+            D08_Normalised_Num_Periph_MRSs.append(normalised_num_periph_mrs)
         return D08_Normalised_Num_Periph_MRSs
 
     def get_D09_Max_Substituent_Size(self):
-        """Calculate the number of heavy atoms in the largest substituent."""
+        """
+        Calculate the number of heavy atoms in the largest substituent.
+        Note: Only considers substituents (≥2 heavy atoms)
+        """
         D09_Max_Substituent_Size = []
         for fragments in tqdm(self.fragment_smiles):
             max_size = 0
-            if fragments:  # If there are substituents
+            if fragments:
                 substituent_sizes = []
-                for fragment_smi in fragments:
-                    fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                    if fragment_mol:
-                        substituent_atoms = HeavyAtomCount(fragment_mol)
-                        if substituent_atoms >= 2:
-                            substituent_sizes.append(substituent_atoms)
+                for frag_smi in fragments:
+                    frag_mol = Chem.MolFromSmiles(frag_smi)
+                    if frag_mol:
+                        frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                        # Only consider substituents (≥2 heavy atoms)
+                        if frag_heavy_atoms >= 2:
+                            substituent_sizes.append(frag_heavy_atoms)
                 if substituent_sizes:
                     max_size = max(substituent_sizes)
             D09_Max_Substituent_Size.append(max_size)
         return D09_Max_Substituent_Size
     
     def get_D10_Min_Substituent_Size(self):
-        """Calculate the number of heavy atoms in the smallest substituent."""
+        """
+        Calculate the number of heavy atoms in the smallest substituent.
+        Note: Only considers substituents (≥2 heavy atoms), excludes peripherals
+        """
         D10_Min_Substituent_Size = []
         
         for fragments in tqdm(self.fragment_smiles):
             min_size = 0
-            if fragments:  # If there are substituents(Not Periphral)
+            if fragments:
                 substituent_sizes = []
-                for fragment_smi in fragments:
-                    fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                    if fragment_mol:
-                        substituent_atoms = HeavyAtomCount(fragment_mol)
-                        if substituent_atoms >= 2:
-                            substituent_sizes.append(substituent_atoms)
+                for frag_smi in fragments:
+                    frag_mol = Chem.MolFromSmiles(frag_smi)
+                    if frag_mol:
+                        frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                        # Only consider substituents (≥2 heavy atoms)
+                        if frag_heavy_atoms >= 2:
+                            substituent_sizes.append(frag_heavy_atoms)
                 
                 if substituent_sizes:
                     min_size = min(substituent_sizes)
@@ -215,19 +252,23 @@ class GroupD(MacrocycleCalculator):
         return D10_Min_Substituent_Size
     
     def get_D11_Mean_Substituent_Size(self):
-        """Calculate the average number of heavy atoms across all substituents."""
+        """
+        Calculate the average number of heavy atoms across all substituents.
+        Note: Only considers substituents (≥2 heavy atoms)
+        """
         D11_Mean_Substituent_Size = []
         
         for fragments in tqdm(self.fragment_smiles):
             mean_size = 0
-            if fragments:  # If there are substituents
+            if fragments:
                 substituent_sizes = []
-                for fragment_smi in fragments:
-                    fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                    if fragment_mol:
-                        substituent_atoms = HeavyAtomCount(fragment_mol)
-                        if substituent_atoms >= 2:
-                            substituent_sizes.append(substituent_atoms)
+                for frag_smi in fragments:
+                    frag_mol = Chem.MolFromSmiles(frag_smi)
+                    if frag_mol:
+                        frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                        # Only consider substituents (≥2 heavy atoms)
+                        if frag_heavy_atoms >= 2:
+                            substituent_sizes.append(frag_heavy_atoms)
                 
                 if substituent_sizes:
                     mean_size = sum(substituent_sizes) / len(substituent_sizes)
@@ -237,19 +278,23 @@ class GroupD(MacrocycleCalculator):
         return D11_Mean_Substituent_Size
     
     def get_D12_Substituent_Size_StdDev(self):
-        """Calculate the standard deviation of substituent sizes."""
+        """
+        Calculate the standard deviation of substituent sizes.
+        Note: Only considers substituents (≥2 heavy atoms)
+        """
         D12_Substituent_Size_StdDev = []
         
         for fragments in tqdm(self.fragment_smiles):
             std_dev = 0
-            if fragments and len(fragments) >= 2:  # Need at least 2 substituents for std dev
+            if fragments and len(fragments) >= 2:
                 substituent_sizes = []
-                for fragment_smi in fragments:
-                    fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                    if fragment_mol:
-                        substituent_atoms = HeavyAtomCount(fragment_mol)
-                        if substituent_atoms >= 2:
-                            substituent_sizes.append(substituent_atoms)
+                for frag_smi in fragments:
+                    frag_mol = Chem.MolFromSmiles(frag_smi)
+                    if frag_mol:
+                        frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                        # Only consider substituents (≥2 heavy atoms)
+                        if frag_heavy_atoms >= 2:
+                            substituent_sizes.append(frag_heavy_atoms)
                 
                 if len(substituent_sizes) >= 2:
                     # Calculate population standard deviation
@@ -262,19 +307,23 @@ class GroupD(MacrocycleCalculator):
         return D12_Substituent_Size_StdDev
     
     def get_D13_Substituent_Size_CV(self):
-        """Calculate the coefficient of variation (CV) of substituent sizes."""
+        """
+        Calculate the coefficient of variation (CV) of substituent sizes.
+        Note: Only considers substituents (≥2 heavy atoms)
+        """
         D13_Substituent_Size_CV = []
         
         for fragments in tqdm(self.fragment_smiles):
             cv = 0
-            if fragments and len(fragments) >= 2:  # Need at least 2 substituents for CV
+            if fragments and len(fragments) >= 2:
                 substituent_sizes = []
-                for fragment_smi in fragments:
-                    fragment_mol = Chem.MolFromSmiles(fragment_smi)
-                    if fragment_mol:
-                        substituent_atoms = HeavyAtomCount(fragment_mol)
-                        if substituent_atoms >= 2:
-                            substituent_sizes.append(substituent_atoms)
+                for frag_smi in fragments:
+                    frag_mol = Chem.MolFromSmiles(frag_smi)
+                    if frag_mol:
+                        frag_heavy_atoms = HeavyAtomCount(frag_mol)
+                        # Only consider substituents (≥2 heavy atoms)
+                        if frag_heavy_atoms >= 2:
+                            substituent_sizes.append(frag_heavy_atoms)
                 
                 if substituent_sizes:
                     mean = sum(substituent_sizes) / len(substituent_sizes)
