@@ -1,8 +1,8 @@
-# Macrocycle Wizard, a Powerful Tool for Macrocyclic Molecular Descriptor Calculation 
+# Macrocycle Wizard 🧙, a Powerful Tool for Macrocyclic Molecular Descriptor Calculation 
 
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-🇪🇺This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916.
+
 
 Last Update : **October 13th, 2025** ; Current Version: **Demo 2.0**
 
@@ -250,3 +250,5 @@ This means there is at least one compounds that has no ring at all. Please check
 ## Contact
 If you have any question, please 📧 Email [Qiushi Feng](mailto:qiushi.feng@unito.it)
 
+## Acknowledgement 
+🇪🇺This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916. Qiushi Feng would like to would like to thank [Saw Simeon](https://www.linkedin.com/in/sawsimeon/) for his contribution in this project. And also thank [Chenglong Li](https://maxchenglong.github.io/) for his advice in the code refactoring in the early stage of this project. 
