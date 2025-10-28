@@ -2,8 +2,6 @@
 
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-
-
 Last Update : **October 13th, 2025** ; Current Version: **Demo 2.0**
 
 ### What's New in this Update?
