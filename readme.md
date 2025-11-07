@@ -2,7 +2,7 @@
 
 Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹. 
 
-Last Update : **October 28th, 2025** ; Current Version: **Demo 2.2**
+Last Update : **Nov 7th, 2025** ; Current Version: **2.0 Beta**
 
 ### What's New in this Update?
 
@@ -18,6 +18,61 @@ Please notice that this python script is for **internal use only**. It is NOT �
 
 ## Introduction 
 This **open-source** and **free** python package allows users to calculate molecular descriptors (MolDs) for macrocyclic compounds (MC). This will help users to identify and classify different kinds of macrocycle compounds. It can also help with machine learning models for MC properties. The package mainly includes three sections: MolDs calculator, Macrocycle Onion Analyser (which is a hierarchical macrocycle structure study tool), and figure creator. 
+
+
+## Package Installation
+
+**⚠️ Attention this installation is for test only**
+
+### Method 1: Install from GitHub (Recommended for Users)
+```bash
+# Create and activate a virtual environment (recommended)
+python -m venv mcw_env
+source mcw_env/bin/activate  
+
+# On Windows: mcw_env\Scripts\activate
+
+# Install the package
+pip install git+https://github.com/MedChemBeyond/MacrocycleWizard.git
+```
+
+### Method 2: Install from Source (For Developers)
+
+If you want to modify the code or contribute to development:
+```bash
+# Clone the repository
+git clone https://github.com/MedChemBeyond/MacrocycleWizard.git
+cd MacrocycleWizard
+
+# Create and activate a virtual environment (recommended)
+python -m venv mcw_env
+source mcw_env/bin/activate  # On Windows: mcw_env\Scripts\activate
+
+# Install in editable mode
+pip install -e .
+```
+
+### Verify Installation
+```bash
+python -c "from MacrocycleWizard import MacrocycleWizard; print('Installation successful!')"
+```
+### Requirements
+
+MacrocycleWizard requires Python 3.7 or newer, please refer to `requirements.txt`
+
+
+### Working with Jupyter Notebooks
+
+MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb` for a complete demonstration. We recommend you try this notebook **first to ensure the environment setup is ready**.For example,please ensure your enviroment is under **mcw_env** if you used `Method 1: Install from GitHub (Recommended for Users)`.
+
+You can also refer to it to make your own python project according to this example notebook. We also prepared `test.csv` which include around 150 macrocyclic molecules for test. **You can also try with your own test sets.**
+
+### Working with Python Script 
+
+We provided a python script `CalculateAll.py` as an exmaple. You can run  `python CalculateAll.py`
+in your terminal. This python script is to calculate all numerical molecular descriptors we provide.
+
+## Functions
 
 ### MolDs
 
@@ -161,56 +216,6 @@ Besides the three **Macrocycle Onion** layers, we also provide:
 
 Here we provide tools that you can create high-quality PNG or SVG figures for macrocyclic compounds. 
 
-
-## Package Installation
-
-**⚠️ Attention this installation is for test only**
-
-### Method 1: Install from GitHub (Recommended for Users)
-```bash
-# Create and activate a virtual environment (recommended)
-python -m venv mcw_env
-source mcw_env/bin/activate  # On Windows: mcw_env\Scripts\activate
-
-# Install the package
-pip install git+https://github.com/MedChemBeyond/MacrocycleWizard.git
-```
-
-### Method 2: Install from Source (For Developers)
-
-If you want to modify the code or contribute to development:
-```bash
-# Clone the repository
-git clone https://github.com/MedChemBeyond/MacrocycleWizard.git
-cd MacrocycleWizard
-
-# Create and activate a virtual environment (recommended)
-python -m venv mcw_env
-source mcw_env/bin/activate  # On Windows: mcw_env\Scripts\activate
-
-# Install in editable mode
-pip install -e .
-```
-
-### Verify Installation
-```bash
-python -c "from MacrocycleWizard import MacrocycleWizard; print('Installation successful!')"
-```
-### Requirements
-
-MacrocycleWizard requires Python 3.7 or newer, please refer to `requirements.txt`
-
-
-## Usage Guide
-
-### Working with Jupyter Notebooks
-
-MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb` for a complete demonstration. We recommend you try this notebook first to ensure the environment setup is ready. You can also refer to it to make your own python project according to this example notebook. We also prepared `test.csv` which include around 150 macrocyclic molecules for test. **You can also try with your own test sets.**
-
-### Working with Python Script 
-
-We provided a python script `CalculateAll.py` as an exmaple. You can run  `python CalculateAll.py`
-in your terminal. This python script is to calculate all numerical molecular descriptors we provide.
 
 ## Common Problems and Solutions
 
