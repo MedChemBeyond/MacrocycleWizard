@@ -11,12 +11,12 @@ from rdkit.Chem import Descriptors
 from ..base import MacrocycleCalculator
 
 class GroupA(MacrocycleCalculator):
-    def get_A01_molecular_weight(self):
-        A01_Molecular_Weights = []
+    def get_A01_Molecular_Weight(self):
+        A01_Molecular_Weight = []
         for mol in tqdm(self.mols):
-            A01_molecular_weight = Descriptors.MolWt(mol)
-            A01_Molecular_Weights.append(A01_molecular_weight)
-        return A01_Molecular_Weights
+            A01_Molecular_Weight_Val = Descriptors.MolWt(mol)
+            A01_Molecular_Weight.append(A01_Molecular_Weight_Val)
+        return A01_Molecular_Weight
     
     def get_A02_cLogP(self):
         A02_cLogP = []
@@ -24,19 +24,19 @@ class GroupA(MacrocycleCalculator):
             A02_cLogP.append(Descriptors.MolLogP(mol))
         return A02_cLogP
     
-    def get_A03_Num_H_donors(self):
-        A03_Num_H_Donors = []
+    def get_A03_Hydrogen_Bond_Donor_Count(self):
+        A03_Hydrogen_Bond_Donor_Count = []
         for mol in tqdm(self.mols):
-            A03_Num_H_donor = Descriptors.NumHDonors(mol)
-            A03_Num_H_Donors.append(A03_Num_H_donor)
-        return A03_Num_H_Donors 
+            A03_Hydrogen_Bond_Donor_Count_Val = Descriptors.NumHDonors(mol)
+            A03_Hydrogen_Bond_Donor_Count.append(A03_Hydrogen_Bond_Donor_Count_Val)
+        return A03_Hydrogen_Bond_Donor_Count 
     
-    def get_A04_Num_H_Acceptors(self):
-        A04_Num_H_Acceptors = []
+    def get_A04_Hydrogen_Bond_Acceptor_Count(self):
+        A04_Hydrogen_Bond_Acceptor_Count = []
         for mol in tqdm(self.mols):
-            A04_Num_H_Acceptor = Descriptors.NumHAcceptors(mol)
-            A04_Num_H_Acceptors.append(A04_Num_H_Acceptor)
-        return A04_Num_H_Acceptors
+            A04_Hydrogen_Bond_Acceptor_Count_Val = Descriptors.NumHAcceptors(mol)
+            A04_Hydrogen_Bond_Acceptor_Count.append(A04_Hydrogen_Bond_Acceptor_Count_Val)
+        return A04_Hydrogen_Bond_Acceptor_Count
 
     def get_A05_TPSA(self):
         A05_TPSA = []
@@ -45,17 +45,17 @@ class GroupA(MacrocycleCalculator):
             A05_TPSA.append(tpsa)
         return A05_TPSA
     
-    def get_A06_Num_Rotatable_Bonds(self):
-        A06_Num_Rotatable_Bonds = []
+    def get_A06_Rotatable_Bond_Count(self):
+        A06_Rotatable_Bond_Count = []
         for mol in tqdm(self.mols):
-            Num_Rotatable_Bond = Descriptors.NumRotatableBonds(mol)
-            A06_Num_Rotatable_Bonds.append(Num_Rotatable_Bond)
-        return A06_Num_Rotatable_Bonds
+            A06_Rotatable_Bond_Count_Val = Descriptors.NumRotatableBonds(mol)
+            A06_Rotatable_Bond_Count.append(A06_Rotatable_Bond_Count_Val)
+        return A06_Rotatable_Bond_Count
     
-    def get_A07_macrocycle_ring_size(self):
+    def get_A07_Macrocycle_Ring_Size(self):
         return self.ring_size
     
-    def get_A08_Kier_index(self):
+    def get_A08_Kier_Index(self):
         A08_Kier_Index = []
         for mol in tqdm(self.mols):
             kier_index = Descriptors.Kappa1(mol)*Descriptors.Kappa2(mol)/Descriptors.HeavyAtomCount(mol)

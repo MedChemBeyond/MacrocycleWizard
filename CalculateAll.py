@@ -9,7 +9,7 @@ import pandas as pd
 from MacrocycleWizard.MolD.calculator import MolCalculator
 import sys
 
-def calculate_molds(input_file="Test.csv", output_file="test_result.csv", smiles_col="SMILES"):
+def calculate_molds(input_file="Test_small.csv", output_file="test_result_small.csv", smiles_col="SMILES"):
     """
     Calculate all molecular descriptors for molecules in input CSV
     
@@ -49,8 +49,8 @@ def main():
     """Main entry point with command line arguments support"""
     
     # Default values
-    input_file = "Test.csv"
-    output_file = "test_result.csv"
+    input_file = "Test_small.csv"
+    output_file = "test_result_small.csv"
     smiles_col = "SMILES"
     
     # Parse simple command line arguments

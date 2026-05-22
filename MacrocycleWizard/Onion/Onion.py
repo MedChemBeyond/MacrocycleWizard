@@ -277,12 +277,6 @@ class OnionAnalyzer(MacrocycleCalculator):
         atoms -= mac_set
         return atoms
     
-
-
-
-
-
-
     def get_macrocycle_ring_smiles_nonstripped(self):
         """
         Macrocycle Ring SMILES (Non-stripped)
