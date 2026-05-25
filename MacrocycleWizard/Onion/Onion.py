@@ -258,7 +258,153 @@ class OnionAnalyzer(MacrocycleCalculator):
                 smarts_list.append("")
 
         return smarts_list
-    
+    def get_macrocycle_alpha_atoms_smarts_simple(self):
+        """
+        Extract the macrocycle ring plus directly attached alpha heavy atoms
+        as a hybrid pattern:
+
+        - macrocycle ring atoms are emitted as ordinary SMILES atom tokens;
+        - alpha atoms are emitted as detailed SMARTS atom tokens;
+        - only bonds between the ring and alpha atoms are made explicit, so
+          C-alpha, O-alpha, and carbonyl alpha atoms are displayed as -[...] or =[...].
+
+        This avoids the previous isotope + regex replacement workflow and
+        prevents the ring atoms from being converted into long SMARTS tokens.
+        """
+
+        def fallback_ring_smiles(mol_index):
+            if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
+                return Chem.MolToSmiles(
+                    self.ring_mol_stripped[mol_index], isomericSmiles=False
+                )
+            return ""
+
+        def alpha_atom_smarts(atom, ring_info):
+            """Detailed SMARTS token for one alpha atom in the original molecule."""
+            symbol = atom.GetSymbol()
+            if atom.GetIsAromatic():
+                symbol = symbol.lower()
+
+            deg = atom.GetDegree()
+            num_hs = atom.GetTotalNumHs()
+
+            ring_sizes = [len(ring) for ring in ring_info.AtomRings() if atom.GetIdx() in ring]
+            ring_str = "".join(f"&r{size}" for size in sorted(ring_sizes))
+
+            hyb = atom.GetHybridization()
+            hyb_map = {
+                Chem.HybridizationType.SP: "&^1",
+                Chem.HybridizationType.SP2: "&^2",
+                Chem.HybridizationType.SP3: "&^3",
+                Chem.HybridizationType.SP3D: "&^4",
+                Chem.HybridizationType.SP3D2: "&^5",
+            }
+            hyb_str = hyb_map.get(hyb, "")
+
+            return f"[{symbol}&D{deg}&H{num_hs}{ring_str}{hyb_str}]"
+
+        def ordinary_atom_smiles_token(mol_for_smiles, atom_idx):
+            """Single-atom ordinary SMILES token used for ring atoms."""
+            try:
+                return Chem.MolFragmentToSmiles(
+                    mol_for_smiles,
+                    atomsToUse=[atom_idx],
+                    isomericSmiles=False,
+                    kekuleSmiles=True,
+                    canonical=True,
+                )
+            except Exception:
+                atom = mol_for_smiles.GetAtomWithIdx(atom_idx)
+                symbol = atom.GetSymbol()
+                return symbol.lower() if atom.GetIsAromatic() else symbol
+
+        def explicit_alpha_bond_symbol(bond):
+            """SMARTS/SMILES bond symbol for bonds touching an alpha atom."""
+            bond_type = bond.GetBondType()
+            if bond_type == Chem.BondType.SINGLE:
+                return "-"
+            if bond_type == Chem.BondType.DOUBLE:
+                return "="
+            if bond_type == Chem.BondType.TRIPLE:
+                return "#"
+            if bond_type == Chem.BondType.AROMATIC:
+                return ":"
+            return ""
+
+        smarts_list = []
+
+        for i, mol in enumerate(tqdm(self.mols)):
+            if mol is None:
+                smarts_list.append(fallback_ring_smiles(i))
+                continue
+
+            # query_mol preserves aromaticity/hybridisation for alpha SMARTS.
+            query_mol = Chem.Mol(mol)
+            Chem.RemoveStereochemistry(query_mol)
+
+            ring_info = query_mol.GetRingInfo()
+            if not ring_info.AtomRings():
+                smarts_list.append(fallback_ring_smiles(i))
+                continue
+
+            atoms_ring = set(max(ring_info.AtomRings(), key=len))
+
+            alpha_atoms = set()
+            for ring_atom_idx in atoms_ring:
+                ring_atom = query_mol.GetAtomWithIdx(ring_atom_idx)
+                for neighbour in ring_atom.GetNeighbors():
+                    ni = neighbour.GetIdx()
+                    if ni in atoms_ring or neighbour.GetAtomicNum() == 1:
+                        continue
+                    alpha_atoms.add(ni)
+
+            atoms_to_use = atoms_ring | alpha_atoms
+            if not atoms_to_use:
+                smarts_list.append(fallback_ring_smiles(i))
+                continue
+
+            # smiles_mol is used only for ordinary SMILES rendering of the ring.
+            # Kekulisation avoids isolated-aromatic-atom problems when only the
+            # first atom of an external aromatic substituent is retained.
+            smiles_mol = Chem.Mol(query_mol)
+            try:
+                Chem.Kekulize(smiles_mol, clearAromaticFlags=True)
+            except Exception:
+                smiles_mol = Chem.Mol(query_mol)
+
+            atom_symbols = [""] * smiles_mol.GetNumAtoms()
+            for idx in atoms_to_use:
+                if idx in alpha_atoms:
+                    atom_symbols[idx] = alpha_atom_smarts(query_mol.GetAtomWithIdx(idx), ring_info)
+                else:
+                    atom_symbols[idx] = ordinary_atom_smiles_token(smiles_mol, idx)
+
+            bond_symbols = [""] * smiles_mol.GetNumBonds()
+            for bond in smiles_mol.GetBonds():
+                begin = bond.GetBeginAtomIdx()
+                end = bond.GetEndAtomIdx()
+                if begin not in atoms_to_use or end not in atoms_to_use:
+                    continue
+                if (begin in alpha_atoms) ^ (end in alpha_atoms):
+                    bond_symbols[bond.GetIdx()] = explicit_alpha_bond_symbol(bond)
+
+            try:
+                hybrid_smarts = Chem.MolFragmentToSmiles(
+                    smiles_mol,
+                    atomsToUse=list(atoms_to_use),
+                    atomSymbols=atom_symbols,
+                    bondSymbols=bond_symbols,
+                    isomericSmiles=False,
+                    kekuleSmiles=True,
+                    canonical=True,
+                    allBondsExplicit=False,
+                )
+                smarts_list.append(hybrid_smarts)
+            except Exception:
+                smarts_list.append(fallback_ring_smiles(i))
+
+        return smarts_list
+
     def get_macrocycle_substituent_smiles(self):
         """Macrocycle Substituent SMILES without stereochemistry.
 
