@@ -5,3 +5,4 @@ MC-0677,O=C(NCC1CCN(C)CC1)c1cc2c(OCCCCCN(CC3CC3)Cc3cc(ccc3)C2)cc1
 MC-1842,O=C(NCCOC)Cc1cc2c(OCCCCCNC(=O)CN(Cc3ccccc3)C2)cc1
 MC-4482,COC(=O)N[C@H](C(=O)NN(CCC[C@@]1(O)Cc2ccc(cc2)C/C=C\CNC(=O)[C@H](C(C)(C)C)NC1=O)Cc1ccc(Br)cc1)C(C)(C)C
 MC-2004,O=C(Cc1cnccc1)N1CC(=O)NCCCCCOc2c(OCC)cccc2C1
+Telithromycin,"[H][C@@]12[C@@H](C)C(=O)[C@H](C)C[C@@](C)(OC)[C@H](O[C@@H]3O[C@H](C)C[C@@H]([C@H]3O)N(C)C)[C@@H](C)C(=O)[C@@H](C)C(=O)O[C@H](CC)[C@@]1(C)OC(=O)N2CCCCN1C=NC(=C1)C1=CC=CN=C1"
