@@ -5,7 +5,6 @@ This module provides methods to extract various scaffold representations
 from macrocyclic molecules, including ring SMILES, peripheral structures,
 and Murcko scaffolds.
 """
-
 from tqdm import tqdm
 from rdkit import Chem
 from rdkit.Chem import AllChem
@@ -13,384 +12,521 @@ from rdkit.Chem.Scaffolds import MurckoScaffold
 from rdkit.Chem import rdmolops
 from ..base import MacrocycleCalculator
 
+
 def _get_macrocycle_ring_mol_2(mol, strip=True):
     """
     Helper to identify the macrocycle ring and its atoms.
-    Stereochemistry is removed to ensure consistent analysis.
+
+    Stereochemistry is removed.
+    The molecule is kekulized before extracting the macrocycle ring so that
+    the macrocycle ring has a fixed single/double bond representation.
     """
     mol = Chem.Mol(mol)
     Chem.RemoveStereochemistry(mol)
-    Chem.Kekulize(mol, clearAromaticFlags=True)
+
+    try:
+        Chem.Kekulize(mol, clearAromaticFlags=True)
+    except Exception:
+        pass
+
     ri = mol.GetRingInfo()
     if not ri.AtomRings():
         return None, set()
-        
+
     atoms_ring = max(ri.AtomRings(), key=len)
-    
+
     if strip:
         macrocycle_smiles = AllChem.MolFragmentToSmiles(
-            mol, atomsToUse=list(atoms_ring), isomericSmiles=False
+            mol,
+            atomsToUse=list(atoms_ring),
+            isomericSmiles=False,
+            kekuleSmiles=True,
+            canonical=True,
         )
     else:
         query = Chem.MolFromSmarts('[!#1;!#7]~[R]*')
         matches = mol.GetSubstructMatches(query)
         atoms_to_use = list(atoms_ring) + [m[0] for m in matches]
         macrocycle_smiles = AllChem.MolFragmentToSmiles(
-            mol, atomsToUse=atoms_to_use, isomericSmiles=False
+            mol,
+            atomsToUse=atoms_to_use,
+            isomericSmiles=False,
+            kekuleSmiles=True,
+            canonical=True,
         )
-    
+
     macrocycle_mol = Chem.MolFromSmiles(macrocycle_smiles)
+
     if macrocycle_mol:
         mol_frags = rdmolops.GetMolFrags(macrocycle_mol, asMols=True)
-        largest_mol = max(mol_frags, default=macrocycle_mol, key=lambda m: m.GetNumAtoms())
+        largest_mol = max(
+            mol_frags,
+            default=macrocycle_mol,
+            key=lambda m: m.GetNumAtoms()
+        )
         return largest_mol, set(atoms_ring)
+
     return None, set(atoms_ring)
+
 
 class OnionAnalyzer(MacrocycleCalculator):
     """
     OnionAnalyzer: Extract and analyse molecule scaffolds layer by layer.
     """
-    
+
+    def _fallback_ring_smiles(self, mol_index):
+        """
+        Fallback to the precomputed first-layer macrocycle ring.
+        """
+        if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
+            return Chem.MolToSmiles(
+                self.ring_mol_stripped[mol_index],
+                isomericSmiles=False
+            )
+        return ""
+
+    def _prepare_layer_mol_and_ring(self, mol):
+        """
+        Prepare a molecule for all macrocycle layers.
+
+        This is the key consistency step.
+
+        All layer functions should use this molecule when generating
+        SMILES/SMARTS fragments so that the macrocycle ring internal
+        single/double bond pattern is the same across:
+
+        - macrocycle ring;
+        - peripheral layer;
+        - alpha atom layer;
+        - substituent layer;
+        - alpha SMARTS layers.
+
+        The molecule is copied, stereochemistry is removed, and aromatic
+        systems are kekulized once with clearAromaticFlags=True.
+        """
+        layer_mol = Chem.Mol(mol)
+        Chem.RemoveStereochemistry(layer_mol)
+
+        kekule_mol = Chem.Mol(layer_mol)
+        try:
+            Chem.Kekulize(kekule_mol, clearAromaticFlags=True)
+            layer_mol = kekule_mol
+        except Exception:
+            # If kekulization fails, keep the stereo-stripped molecule.
+            # Downstream MolFragmentToSmiles(..., kekuleSmiles=True) will
+            # still attempt a kekulized representation.
+            pass
+
+        ri = layer_mol.GetRingInfo()
+        if not ri.AtomRings():
+            return layer_mol, set()
+
+        atoms_ring = set(max(ri.AtomRings(), key=len))
+        return layer_mol, atoms_ring
+
+    def _is_peripheral_atom(self, atom, ring_atom_idx, atoms_ring):
+        """
+        Same peripheral definition used by get_macrocycle_peripheral_smiles().
+
+        A peripheral atom is:
+        - outside the macrocycle ring;
+        - not hydrogen;
+        - not itself in any ring;
+        - attached only to the macrocycle ring atom and hydrogens.
+        """
+        atom_idx = atom.GetIdx()
+
+        if atom_idx in atoms_ring:
+            return False
+        if atom.GetAtomicNum() == 1:
+            return False
+        if atom.IsInRing():
+            return False
+
+        return all(
+            nb.GetAtomicNum() == 1 or nb.GetIdx() == ring_atom_idx
+            for nb in atom.GetNeighbors()
+        )
+
+    def _force_ring_to_target_bonds_single(self, mol, atoms_ring, target_atoms):
+        """
+        Return a copy of mol where bonds between macrocycle ring atoms and
+        target atoms are forced to simple single bonds.
+
+        This does not modify macrocycle ring internal bonds.
+        """
+        rw_mol = Chem.RWMol(mol)
+
+        for bond in rw_mol.GetBonds():
+            begin_idx = bond.GetBeginAtomIdx()
+            end_idx = bond.GetEndAtomIdx()
+
+            begin_is_ring = begin_idx in atoms_ring
+            end_is_ring = end_idx in atoms_ring
+            begin_is_target = begin_idx in target_atoms
+            end_is_target = end_idx in target_atoms
+
+            is_ring_target_bond = (
+                begin_is_ring and end_is_target
+            ) or (
+                end_is_ring and begin_is_target
+            )
+
+            if is_ring_target_bond:
+                bond.SetBondType(Chem.rdchem.BondType.SINGLE)
+                bond.SetIsAromatic(False)
+                bond.SetStereo(Chem.rdchem.BondStereo.STEREONONE)
+
+        new_mol = rw_mol.GetMol()
+        new_mol.UpdatePropertyCache(strict=False)
+        return new_mol
+
+    def _alpha_atom_smarts(self, atom, ring_info):
+        """
+        Detailed SMARTS token for one alpha atom.
+        """
+        symbol = atom.GetSymbol()
+        if atom.GetIsAromatic():
+            symbol = symbol.lower()
+
+        deg = atom.GetDegree()
+        num_hs = atom.GetTotalNumHs()
+
+        ring_sizes = [
+            len(ring)
+            for ring in ring_info.AtomRings()
+            if atom.GetIdx() in ring
+        ]
+        ring_str = "".join(f"&r{size}" for size in sorted(ring_sizes))
+
+        hyb = atom.GetHybridization()
+        hyb_map = {
+            Chem.HybridizationType.SP: "&^1",
+            Chem.HybridizationType.SP2: "&^2",
+            Chem.HybridizationType.SP3: "&^3",
+            Chem.HybridizationType.SP3D: "&^4",
+            Chem.HybridizationType.SP3D2: "&^5",
+        }
+        hyb_str = hyb_map.get(hyb, "")
+
+        return f"[{symbol}&D{deg}&H{num_hs}{ring_str}{hyb_str}]"
+
     def get_macrocycle_ring_smiles(self):
-        """Macrocycle Ring SMILES (Stripped) without stereochemistry."""
+        """
+        Macrocycle Ring SMILES, first layer.
+
+        This remains the reference layer.
+        """
         ring_smiles = []
+
         for mol in tqdm(self.ring_mol_stripped):
-            ring_smiles.append(Chem.MolToSmiles(mol, isomericSmiles=False))
-        return ring_smiles
-    
-    def get_macrocycle_peripheral_smiles(self):
-        """Macrocycle Peripheral SMILES (Skeleton only) without stereochemistry."""
-        def fallback_ring_smiles(mol_index):
-            if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
-                return Chem.MolToSmiles(
-                    self.ring_mol_stripped[mol_index], isomericSmiles=False
+            ring_smiles.append(
+                Chem.MolToSmiles(
+                    mol,
+                    isomericSmiles=False
                 )
-            return ""
-    
+            )
+
+        return ring_smiles
+
+    def get_macrocycle_peripheral_smiles(self):
+        """
+        Macrocycle Peripheral SMILES.
+
+        Rule:
+        - keep the macrocycle ring;
+        - keep only single-heavy-atom peripheral substituents;
+        - preserve the macrocycle ring internal single/double bond pattern
+          from the shared kekulized layer molecule.
+        """
         peripheral_smiles_list = []
+
         for i, mol in enumerate(tqdm(self.mols)):
-            temp_mol = Chem.Mol(mol)
-            Chem.RemoveStereochemistry(temp_mol)
-            
-            ri = temp_mol.GetRingInfo()
-            if not ri.AtomRings():
-                peripheral_smiles_list.append(fallback_ring_smiles(i))
+            layer_mol, atoms_ring = self._prepare_layer_mol_and_ring(mol)
+
+            if not atoms_ring:
+                peripheral_smiles_list.append(self._fallback_ring_smiles(i))
                 continue
-                
-            atoms_ring = set(max(ri.AtomRings(), key=len))
+
             peripheral_atoms = set()
-    
+
             for ring_atom_idx in atoms_ring:
-                ring_atom = temp_mol.GetAtomWithIdx(ring_atom_idx)
+                ring_atom = layer_mol.GetAtomWithIdx(ring_atom_idx)
+
                 for neighbor in ring_atom.GetNeighbors():
                     ni = neighbor.GetIdx()
-                    if ni in atoms_ring or neighbor.GetAtomicNum() == 1 or neighbor.IsInRing():
-                        continue
-                    
-                    is_single_heavy_atom = all(
-                        nb2.GetAtomicNum() == 1 or nb2.GetIdx() == ring_atom_idx
-                        for nb2 in neighbor.GetNeighbors()
-                    )
-                    if is_single_heavy_atom:
+
+                    if self._is_peripheral_atom(
+                        atom=neighbor,
+                        ring_atom_idx=ring_atom_idx,
+                        atoms_ring=atoms_ring
+                    ):
                         peripheral_atoms.add(ni)
-    
-            atoms_to_use = set(peripheral_atoms) | atoms_ring
+
+            atoms_to_use = atoms_ring | peripheral_atoms
+
             try:
                 peripheral_smiles = Chem.MolFragmentToSmiles(
-                    temp_mol,
+                    layer_mol,
                     atomsToUse=list(atoms_to_use),
                     isomericSmiles=False,
                     kekuleSmiles=True,
                     canonical=True,
                 )
                 peripheral_smiles_list.append(peripheral_smiles)
+
             except Exception:
-                peripheral_smiles_list.append(fallback_ring_smiles(i))
-    
+                peripheral_smiles_list.append(self._fallback_ring_smiles(i))
+
         return peripheral_smiles_list
-    
 
     def get_macrocycle_alpha_atoms_smiles(self):
         """
-        All alpha heavy atoms directly connected to the macrocycle ring,
-        along with the macrocycle ring itself.
+        Macrocycle Alpha Atoms SMILES.
 
-        Alpha atoms are the first non-hydrogen atoms directly connected to the
-        macrocycle ring, regardless of whether they belong to an aromatic ring 
-        (like benzene) or a large chain.
+        Output contains:
+        1. the macrocycle ring itself;
+        2. all first heavy atoms directly attached to the macrocycle ring.
+
+        Rules:
+        - macrocycle ring internal single/double bonds are preserved from the
+          shared kekulized layer molecule;
+        - every macrocycle-ring-to-alpha-atom bond is forced to a simple
+          single bond;
+        - alpha atom chemical environment is deliberately ignored.
         """
-        def fallback_ring_smiles(mol_index):
-            if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
-                return Chem.MolToSmiles(
-                    self.ring_mol_stripped[mol_index], isomericSmiles=False
-                )
-            return ""
-
         alpha_smiles_list = []
-        for i, mol in enumerate(tqdm(self.mols)):
-            temp_mol = Chem.Mol(mol)
-            Chem.RemoveStereochemistry(temp_mol)
-            
-            # 关键修复：显式进行凯库勒化并清除芳香标记
-            # 这样在切碎外接苯环时，孤立的 Alpha 碳原子不会引发 RDKit 的 KekulizeException
-            try:
-                Chem.Kekulize(temp_mol, clearAromaticFlags=True)
-            except Exception:
-                # 如果极个别特殊分子凯库勒化失败，保留原样尝试后续步骤
-                pass
 
-            ri = temp_mol.GetRingInfo()
-            if not ri.AtomRings():
-                alpha_smiles_list.append(fallback_ring_smiles(i))
+        for i, mol in enumerate(tqdm(self.mols)):
+            layer_mol, atoms_ring = self._prepare_layer_mol_and_ring(mol)
+
+            if not atoms_ring:
+                alpha_smiles_list.append(self._fallback_ring_smiles(i))
                 continue
 
-            atoms_ring = set(max(ri.AtomRings(), key=len))
             alpha_atoms = set()
 
             for ring_atom_idx in atoms_ring:
-                ring_atom = temp_mol.GetAtomWithIdx(ring_atom_idx)
-                for neighbour in ring_atom.GetNeighbors():
-                    ni = neighbour.GetIdx()
-                    if ni in atoms_ring or neighbour.GetAtomicNum() == 1:
-                        continue
-                    alpha_atoms.add(ni)
+                ring_atom = layer_mol.GetAtomWithIdx(ring_atom_idx)
 
-            # 合并大环原子与捕获到的 Alpha 原子（包含外接苯环的第一个碳原子）
+                for neighbor in ring_atom.GetNeighbors():
+                    neighbor_idx = neighbor.GetIdx()
+
+                    if neighbor_idx in atoms_ring:
+                        continue
+                    if neighbor.GetAtomicNum() == 1:
+                        continue
+
+                    # Keep every first directly attached heavy atom.
+                    # This includes aromatic atoms, ketone oxygen atoms,
+                    # atoms connected by multiple bonds, and atoms that belong
+                    # to another ring, including fused aromatic systems.
+                    alpha_atoms.add(neighbor_idx)
+
             atoms_to_use = atoms_ring | alpha_atoms
 
             try:
+                alpha_mol = self._force_ring_to_target_bonds_single(
+                    mol=layer_mol,
+                    atoms_ring=atoms_ring,
+                    target_atoms=alpha_atoms
+                )
+
                 alpha_smiles = Chem.MolFragmentToSmiles(
-                    temp_mol,
+                    alpha_mol,
                     atomsToUse=list(atoms_to_use),
                     isomericSmiles=False,
                     kekuleSmiles=True,
                     canonical=True,
                 )
+
                 alpha_smiles_list.append(alpha_smiles)
+
             except Exception:
-                # 触发异常时安全回退至仅大环结构
-                alpha_smiles_list.append(fallback_ring_smiles(i))
+                alpha_smiles_list.append(self._fallback_ring_smiles(i))
 
         return alpha_smiles_list
-    
+
     def get_macrocycle_alpha_atoms_smarts(self):
         """
-        Extract the macrocycle ring and its alpha heavy atoms as a highly 
-        detailed SMARTS pattern, preserving rich chemical information 
-        (aromaticity, degree, ring sizes, and hybridisation) for each atom.
+        Detailed SMARTS pattern for the macrocycle ring plus alpha atoms.
+
+        The atom SMARTS tokens preserve rich atom information from the original
+        molecule, but the bond framework is generated from the same kekulized
+        layer molecule used by the SMILES layers.
+
+        Rules:
+        - macrocycle ring internal single/double bond pattern is consistent
+          with the other layers;
+        - macrocycle-ring-to-alpha-atom bonds are forced to single bonds.
         """
-        smarts_list = []
-        for mol in tqdm(self.mols):
-            temp_mol = Chem.Mol(mol)
-            # Retain original stereochemistry and aromaticity to accurately optimise properties
-            
-            ri = temp_mol.GetRingInfo()
-            if not ri.AtomRings():
-                smarts_list.append("")
-                continue
-
-            # Identify macrocycle ring atoms
-            atoms_ring = set(max(ri.AtomRings(), key=len))
-            alpha_atoms = set()
-
-            # Identify alpha heavy atoms (including those from external aromatic rings)
-            for ring_atom_idx in atoms_ring:
-                ring_atom = temp_mol.GetAtomWithIdx(ring_atom_idx)
-                for neighbour in ring_atom.GetNeighbors():
-                    ni = neighbour.GetIdx()
-                    if ni in atoms_ring or neighbour.GetAtomicNum() == 1:
-                        continue
-                    alpha_atoms.add(ni)
-
-            atoms_to_use = atoms_ring | alpha_atoms
-            if not atoms_to_use:
-                smarts_list.append("")
-                continue
-
-            # Construct custom SMARTS tokens for each valid atom index
-            custom_symbols = [""] * temp_mol.GetNumAtoms()
-            for idx in atoms_to_use:
-                atom = temp_mol.GetAtomWithIdx(idx)
-                
-                # 1) Aromaticity & Element Symbol
-                symbol = atom.GetSymbol()
-                symbol = symbol.lower() if atom.GetIsAromatic() else symbol.upper()
-                
-                # 2) Substituents (Degree) & Hydrogen count
-                deg = atom.GetDegree()
-                num_hs = atom.GetTotalNumHs()
-                
-                # 3) Ring sizes the atom belongs to (handles multiple rings gracefully)
-                ring_sizes = []
-                for ring in ri.AtomRings():
-                    if idx in ring:
-                        ring_sizes.append(len(ring))
-                ring_str = "".join(f"&r{size}" for size in sorted(ring_sizes))
-                
-                # 4) Hybridisation state mapping
-                hyb = atom.GetHybridization()
-                hyb_str = ""
-                if hyb == Chem.HybridizationType.SP:
-                    hyb_str = "&^1"
-                elif hyb == Chem.HybridizationType.SP2:
-                    hyb_str = "&^2"
-                elif hyb == Chem.HybridizationType.SP3:
-                    hyb_str = "&^3"
-                elif hyb == Chem.HybridizationType.SP3D:
-                    hyb_str = "&^4"
-                elif hyb == Chem.HybridizationType.SP3D2:
-                    hyb_str = "&^5"
-
-                # Assemble the comprehensive SMARTS expression for this node
-                custom_symbols[idx] = f"[{symbol}&D{deg}&H{num_hs}{ring_str}{hyb_str}]"
-
-            try:
-                # Interconnect the custom atom tokens with explicit chemical bond operators
-                fragment_smarts = Chem.MolFragmentToSmiles(
-                    temp_mol,
-                    atomsToUse=list(atoms_to_use),
-                    atomSymbols=custom_symbols,
-                    allBondsExplicit=True,
-                    isomericSmiles=True,
-                )
-                smarts_list.append(fragment_smarts)
-            except Exception:
-                smarts_list.append("")
-
-        return smarts_list
-    def get_macrocycle_alpha_atoms_smarts_simple(self):
-        """
-        Extract the macrocycle ring plus directly attached alpha heavy atoms
-        as a hybrid pattern:
-
-        - macrocycle ring atoms are emitted as ordinary SMILES atom tokens;
-        - alpha atoms are emitted as detailed SMARTS atom tokens;
-        - only bonds between the ring and alpha atoms are made explicit, so
-          C-alpha, O-alpha, and carbonyl alpha atoms are displayed as -[...] or =[...].
-
-        This avoids the previous isotope + regex replacement workflow and
-        prevents the ring atoms from being converted into long SMARTS tokens.
-        """
-
-        def fallback_ring_smiles(mol_index):
-            if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
-                return Chem.MolToSmiles(
-                    self.ring_mol_stripped[mol_index], isomericSmiles=False
-                )
-            return ""
-
-        def alpha_atom_smarts(atom, ring_info):
-            """Detailed SMARTS token for one alpha atom in the original molecule."""
-            symbol = atom.GetSymbol()
-            if atom.GetIsAromatic():
-                symbol = symbol.lower()
-
-            deg = atom.GetDegree()
-            num_hs = atom.GetTotalNumHs()
-
-            ring_sizes = [len(ring) for ring in ring_info.AtomRings() if atom.GetIdx() in ring]
-            ring_str = "".join(f"&r{size}" for size in sorted(ring_sizes))
-
-            hyb = atom.GetHybridization()
-            hyb_map = {
-                Chem.HybridizationType.SP: "&^1",
-                Chem.HybridizationType.SP2: "&^2",
-                Chem.HybridizationType.SP3: "&^3",
-                Chem.HybridizationType.SP3D: "&^4",
-                Chem.HybridizationType.SP3D2: "&^5",
-            }
-            hyb_str = hyb_map.get(hyb, "")
-
-            return f"[{symbol}&D{deg}&H{num_hs}{ring_str}{hyb_str}]"
-
-        def ordinary_atom_smiles_token(mol_for_smiles, atom_idx):
-            """Single-atom ordinary SMILES token used for ring atoms."""
-            try:
-                return Chem.MolFragmentToSmiles(
-                    mol_for_smiles,
-                    atomsToUse=[atom_idx],
-                    isomericSmiles=False,
-                    kekuleSmiles=True,
-                    canonical=True,
-                )
-            except Exception:
-                atom = mol_for_smiles.GetAtomWithIdx(atom_idx)
-                symbol = atom.GetSymbol()
-                return symbol.lower() if atom.GetIsAromatic() else symbol
-
-        def explicit_alpha_bond_symbol(bond):
-            """SMARTS/SMILES bond symbol for bonds touching an alpha atom."""
-            bond_type = bond.GetBondType()
-            if bond_type == Chem.BondType.SINGLE:
-                return "-"
-            if bond_type == Chem.BondType.DOUBLE:
-                return "="
-            if bond_type == Chem.BondType.TRIPLE:
-                return "#"
-            if bond_type == Chem.BondType.AROMATIC:
-                return ":"
-            return ""
-
         smarts_list = []
 
         for i, mol in enumerate(tqdm(self.mols)):
-            if mol is None:
-                smarts_list.append(fallback_ring_smiles(i))
-                continue
-
-            # query_mol preserves aromaticity/hybridisation for alpha SMARTS.
             query_mol = Chem.Mol(mol)
             Chem.RemoveStereochemistry(query_mol)
 
-            ring_info = query_mol.GetRingInfo()
-            if not ring_info.AtomRings():
-                smarts_list.append(fallback_ring_smiles(i))
+            query_ri = query_mol.GetRingInfo()
+            if not query_ri.AtomRings():
+                smarts_list.append(self._fallback_ring_smiles(i))
                 continue
 
-            atoms_ring = set(max(ring_info.AtomRings(), key=len))
+            layer_mol, atoms_ring = self._prepare_layer_mol_and_ring(mol)
+
+            if not atoms_ring:
+                smarts_list.append(self._fallback_ring_smiles(i))
+                continue
 
             alpha_atoms = set()
+
             for ring_atom_idx in atoms_ring:
                 ring_atom = query_mol.GetAtomWithIdx(ring_atom_idx)
-                for neighbour in ring_atom.GetNeighbors():
-                    ni = neighbour.GetIdx()
-                    if ni in atoms_ring or neighbour.GetAtomicNum() == 1:
+
+                for neighbor in ring_atom.GetNeighbors():
+                    ni = neighbor.GetIdx()
+
+                    if ni in atoms_ring:
                         continue
+                    if neighbor.GetAtomicNum() == 1:
+                        continue
+
                     alpha_atoms.add(ni)
 
             atoms_to_use = atoms_ring | alpha_atoms
+
             if not atoms_to_use:
-                smarts_list.append(fallback_ring_smiles(i))
+                smarts_list.append(self._fallback_ring_smiles(i))
                 continue
 
-            # smiles_mol is used only for ordinary SMILES rendering of the ring.
-            # Kekulisation avoids isolated-aromatic-atom problems when only the
-            # first atom of an external aromatic substituent is retained.
-            smiles_mol = Chem.Mol(query_mol)
             try:
-                Chem.Kekulize(smiles_mol, clearAromaticFlags=True)
+                smarts_mol = self._force_ring_to_target_bonds_single(
+                    mol=layer_mol,
+                    atoms_ring=atoms_ring,
+                    target_atoms=alpha_atoms
+                )
+
+                custom_symbols = [""] * smarts_mol.GetNumAtoms()
+
+                for idx in atoms_to_use:
+                    atom = query_mol.GetAtomWithIdx(idx)
+                    custom_symbols[idx] = self._alpha_atom_smarts(
+                        atom=atom,
+                        ring_info=query_ri
+                    )
+
+                fragment_smarts = Chem.MolFragmentToSmiles(
+                    smarts_mol,
+                    atomsToUse=list(atoms_to_use),
+                    atomSymbols=custom_symbols,
+                    allBondsExplicit=True,
+                    isomericSmiles=False,
+                    kekuleSmiles=True,
+                    canonical=True,
+                )
+
+                smarts_list.append(fragment_smarts)
+
             except Exception:
-                smiles_mol = Chem.Mol(query_mol)
+                smarts_list.append(self._fallback_ring_smiles(i))
 
-            atom_symbols = [""] * smiles_mol.GetNumAtoms()
-            for idx in atoms_to_use:
-                if idx in alpha_atoms:
-                    atom_symbols[idx] = alpha_atom_smarts(query_mol.GetAtomWithIdx(idx), ring_info)
-                else:
-                    atom_symbols[idx] = ordinary_atom_smiles_token(smiles_mol, idx)
+        return smarts_list
 
-            bond_symbols = [""] * smiles_mol.GetNumBonds()
-            for bond in smiles_mol.GetBonds():
-                begin = bond.GetBeginAtomIdx()
-                end = bond.GetEndAtomIdx()
-                if begin not in atoms_to_use or end not in atoms_to_use:
-                    continue
-                if (begin in alpha_atoms) ^ (end in alpha_atoms):
-                    bond_symbols[bond.GetIdx()] = explicit_alpha_bond_symbol(bond)
+    def get_macrocycle_alpha_atoms_smarts_simple(self):
+        """
+        Hybrid SMARTS pattern for the macrocycle ring plus alpha atoms.
+
+        Rules:
+        - macrocycle ring atoms are emitted as ordinary SMILES-like atom tokens;
+        - alpha atoms are emitted as detailed SMARTS atom tokens;
+        - macrocycle ring internal single/double bond pattern is consistent
+          with the SMILES layers;
+        - macrocycle-ring-to-alpha-atom bonds are always explicit single bonds.
+        """
+        smarts_list = []
+
+        for i, mol in enumerate(tqdm(self.mols)):
+            query_mol = Chem.Mol(mol)
+            Chem.RemoveStereochemistry(query_mol)
+
+            query_ri = query_mol.GetRingInfo()
+            if not query_ri.AtomRings():
+                smarts_list.append(self._fallback_ring_smiles(i))
+                continue
+
+            layer_mol, atoms_ring = self._prepare_layer_mol_and_ring(mol)
+
+            if not atoms_ring:
+                smarts_list.append(self._fallback_ring_smiles(i))
+                continue
+
+            alpha_atoms = set()
+
+            for ring_atom_idx in atoms_ring:
+                ring_atom = query_mol.GetAtomWithIdx(ring_atom_idx)
+
+                for neighbor in ring_atom.GetNeighbors():
+                    ni = neighbor.GetIdx()
+
+                    if ni in atoms_ring:
+                        continue
+                    if neighbor.GetAtomicNum() == 1:
+                        continue
+
+                    alpha_atoms.add(ni)
+
+            atoms_to_use = atoms_ring | alpha_atoms
+
+            if not atoms_to_use:
+                smarts_list.append(self._fallback_ring_smiles(i))
+                continue
 
             try:
+                smarts_mol = self._force_ring_to_target_bonds_single(
+                    mol=layer_mol,
+                    atoms_ring=atoms_ring,
+                    target_atoms=alpha_atoms
+                )
+
+                atom_symbols = [""] * smarts_mol.GetNumAtoms()
+
+                for idx in atoms_to_use:
+                    if idx in alpha_atoms:
+                        atom_symbols[idx] = self._alpha_atom_smarts(
+                            atom=query_mol.GetAtomWithIdx(idx),
+                            ring_info=query_ri
+                        )
+                    else:
+                        # Ring atoms are kept as normal SMILES atoms from the
+                        # shared kekulized layer molecule.
+                        atom = smarts_mol.GetAtomWithIdx(idx)
+                        atom_symbols[idx] = atom.GetSymbol()
+
+                bond_symbols = [""] * smarts_mol.GetNumBonds()
+
+                for bond in smarts_mol.GetBonds():
+                    begin = bond.GetBeginAtomIdx()
+                    end = bond.GetEndAtomIdx()
+
+                    if begin not in atoms_to_use or end not in atoms_to_use:
+                        continue
+
+                    begin_is_ring = begin in atoms_ring
+                    end_is_ring = end in atoms_ring
+                    begin_is_alpha = begin in alpha_atoms
+                    end_is_alpha = end in alpha_atoms
+
+                    is_ring_alpha_bond = (
+                        begin_is_ring and end_is_alpha
+                    ) or (
+                        end_is_ring and begin_is_alpha
+                    )
+
+                    if is_ring_alpha_bond:
+                        # Alpha bond is always shown as a simple single bond.
+                        bond_symbols[bond.GetIdx()] = "-"
+
                 hybrid_smarts = Chem.MolFragmentToSmiles(
-                    smiles_mol,
+                    smarts_mol,
                     atomsToUse=list(atoms_to_use),
                     atomSymbols=atom_symbols,
                     bondSymbols=bond_symbols,
@@ -399,75 +535,64 @@ class OnionAnalyzer(MacrocycleCalculator):
                     canonical=True,
                     allBondsExplicit=False,
                 )
+
                 smarts_list.append(hybrid_smarts)
+
             except Exception:
-                smarts_list.append(fallback_ring_smiles(i))
+                smarts_list.append(self._fallback_ring_smiles(i))
 
         return smarts_list
 
     def get_macrocycle_substituent_smiles(self):
-        """Macrocycle Substituent SMILES without stereochemistry.
+        """
+        Macrocycle Substituent SMILES without stereochemistry.
 
         Rule:
-        - Keep the macrocycle ring.
-        - Define peripheral atoms using the same rule as get_macrocycle_peripheral_smiles().
-        - Any non-ring heavy-atom substituent attached to the macrocycle ring
-          that is NOT peripheral is counted as substituent.
+        - keep the macrocycle ring;
+        - define peripheral atoms using the same rule as
+          get_macrocycle_peripheral_smiles();
+        - any non-ring heavy-atom substituent attached to the macrocycle ring
+          that is not peripheral is counted as substituent;
+        - preserve the macrocycle ring internal single/double bond pattern
+          from the shared kekulized layer molecule.
         """
-        def fallback_ring_smiles(mol_index):
-            if hasattr(self, 'ring_mol_stripped') and mol_index < len(self.ring_mol_stripped):
-                return Chem.MolToSmiles(
-                    self.ring_mol_stripped[mol_index],
-                    isomericSmiles=False
-                )
-            return ""
-
-        def is_peripheral_atom(atom, ring_atom_idx, atoms_ring):
-            """Same definition as in get_macrocycle_peripheral_smiles()."""
-            atom_idx = atom.GetIdx()
-
-            if atom_idx in atoms_ring or atom.GetAtomicNum() == 1 or atom.IsInRing():
-                return False
-
-            return all(
-                nb.GetAtomicNum() == 1 or nb.GetIdx() == ring_atom_idx
-                for nb in atom.GetNeighbors()
-            )
-
         substituent_smiles_list = []
 
         for i, mol in enumerate(tqdm(self.mols)):
-            temp_mol = Chem.Mol(mol)
-            Chem.RemoveStereochemistry(temp_mol)
+            layer_mol, atoms_ring = self._prepare_layer_mol_and_ring(mol)
 
-            ri = temp_mol.GetRingInfo()
-            if not ri.AtomRings():
-                substituent_smiles_list.append(fallback_ring_smiles(i))
+            if not atoms_ring:
+                substituent_smiles_list.append(self._fallback_ring_smiles(i))
                 continue
-
-            atoms_ring = set(max(ri.AtomRings(), key=len))
 
             peripheral_atoms = set()
             substituent_start_atoms = set()
 
-            # 1. 先找 macrocycle ring 上直接连接的 peripheral atoms
-            # 2. 其他直接连接的 ring 外重原子，都作为 substituent 起点
             for ring_atom_idx in atoms_ring:
-                ring_atom = temp_mol.GetAtomWithIdx(ring_atom_idx)
+                ring_atom = layer_mol.GetAtomWithIdx(ring_atom_idx)
 
                 for neighbor in ring_atom.GetNeighbors():
                     ni = neighbor.GetIdx()
 
-                    if ni in atoms_ring or neighbor.GetAtomicNum() == 1:
+                    if ni in atoms_ring:
+                        continue
+                    if neighbor.GetAtomicNum() == 1:
                         continue
 
-                    if is_peripheral_atom(neighbor, ring_atom_idx, atoms_ring):
+                    if self._is_peripheral_atom(
+                        atom=neighbor,
+                        ring_atom_idx=ring_atom_idx,
+                        atoms_ring=atoms_ring
+                    ):
                         peripheral_atoms.add(ni)
                     else:
                         substituent_start_atoms.add(ni)
 
             def collect_substituent_component(start_idx):
-                """Collect all heavy atoms outside macrocycle ring, excluding peripheral atoms."""
+                """
+                Collect all heavy atoms outside the macrocycle ring,
+                excluding peripheral atoms.
+                """
                 component = set()
                 stack = [start_idx]
 
@@ -476,14 +601,12 @@ class OnionAnalyzer(MacrocycleCalculator):
 
                     if atom_idx in component:
                         continue
-
                     if atom_idx in atoms_ring:
                         continue
-
                     if atom_idx in peripheral_atoms:
                         continue
 
-                    atom = temp_mol.GetAtomWithIdx(atom_idx)
+                    atom = layer_mol.GetAtomWithIdx(atom_idx)
 
                     if atom.GetAtomicNum() == 1:
                         continue
@@ -495,10 +618,8 @@ class OnionAnalyzer(MacrocycleCalculator):
 
                         if nb_idx in atoms_ring:
                             continue
-
                         if nb_idx in peripheral_atoms:
                             continue
-
                         if nb.GetAtomicNum() == 1:
                             continue
 
@@ -517,18 +638,20 @@ class OnionAnalyzer(MacrocycleCalculator):
 
             try:
                 substituent_smiles = Chem.MolFragmentToSmiles(
-                    temp_mol,
+                    layer_mol,
                     atomsToUse=list(atoms_to_use),
                     isomericSmiles=False,
                     kekuleSmiles=True,
                     canonical=True,
                 )
+
                 substituent_smiles_list.append(substituent_smiles)
+
             except Exception:
-                substituent_smiles_list.append(fallback_ring_smiles(i))
+                substituent_smiles_list.append(self._fallback_ring_smiles(i))
 
         return substituent_smiles_list
-
+    
     # ======================================================================
     #                          Attached Groups
     # ======================================================================
