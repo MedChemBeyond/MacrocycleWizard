@@ -347,6 +347,141 @@ class OnionAnalyzer(MacrocycleCalculator):
 
         return alpha_smiles_list
 
+#    def get_macrocycle_alpha_atoms_smiles(self):
+#        """
+#        Macrocycle Alpha Atoms SMILES.
+#    
+#        Output contains:
+#        1. the macrocycle ring itself;
+#        2. all first heavy atoms directly attached to the macrocycle ring.
+#    
+#        Rules:
+#        - macrocycle ring internal single/double bonds are preserved from the
+#          shared kekulized layer molecule;
+#        - every first heavy atom directly attached to the macrocycle ring is kept;
+#        - the bond between the macrocycle ring and each alpha atom is explicitly
+#          shown as '-', '=', '#', or ':' according to the original molecule.
+#        """
+#        def ring_alpha_bond_symbol(original_bond):
+#            """
+#            Convert the original ring-alpha bond type into an explicit
+#            SMILES/SMARTS-like bond symbol.
+#            """
+#            if original_bond is None:
+#                return ""
+#    
+#            bond_type = original_bond.GetBondType()
+#    
+#            if bond_type == Chem.rdchem.BondType.SINGLE:
+#                return "-"
+#            if bond_type == Chem.rdchem.BondType.DOUBLE:
+#                return "="
+#            if bond_type == Chem.rdchem.BondType.TRIPLE:
+#                return "#"
+#            if bond_type == Chem.rdchem.BondType.AROMATIC:
+#                return ":"
+#    
+#            # Fallback for uncommon bond types.
+#            return ""
+#    
+#        alpha_smiles_list = []
+#    
+#        for i, mol in enumerate(tqdm(self.mols)):
+#            # original_mol keeps the original bond type information for
+#            # ring-alpha connections, especially aromatic ':' bonds.
+#            original_mol = Chem.Mol(mol)
+#            Chem.RemoveStereochemistry(original_mol)
+#    
+#            # layer_mol is the shared kekulized molecule used for rendering the
+#            # macrocycle ring consistently across all layers.
+#            layer_mol, atoms_ring = self._prepare_layer_mol_and_ring(mol)
+#    
+#            if not atoms_ring:
+#                alpha_smiles_list.append(self._fallback_ring_smiles(i))
+#                continue
+#            
+#            alpha_atoms = set()
+#    
+#            for ring_atom_idx in atoms_ring:
+#                ring_atom = layer_mol.GetAtomWithIdx(ring_atom_idx)
+#    
+#                for neighbor in ring_atom.GetNeighbors():
+#                    neighbor_idx = neighbor.GetIdx()
+#    
+#                    if neighbor_idx in atoms_ring:
+#                        continue
+#                    if neighbor.GetAtomicNum() == 1:
+#                        continue
+#                    
+#                    # Keep every first directly attached heavy atom.
+#                    #
+#                    # This includes:
+#                    # - atoms attached by single bonds;
+#                    # - atoms attached by double bonds, e.g. carbonyl oxygen;
+#                    # - atoms attached by triple bonds;
+#                    # - aromatic atoms;
+#                    # - atoms belonging to another ring;
+#                    # - fused-ring alpha atoms.
+#                    alpha_atoms.add(neighbor_idx)
+#    
+#            atoms_to_use = atoms_ring | alpha_atoms
+#    
+#            try:
+#                # Do not change the molecule's bond orders here.
+#                # The macrocycle ring internal bond pattern remains the same as
+#                # layer_mol, while ring-alpha bond symbols are controlled only
+#                # by bondSymbols below.
+#                alpha_mol = Chem.Mol(layer_mol)
+#    
+#                bond_symbols = [""] * alpha_mol.GetNumBonds()
+#    
+#                for bond in alpha_mol.GetBonds():
+#                    begin_idx = bond.GetBeginAtomIdx()
+#                    end_idx = bond.GetEndAtomIdx()
+#    
+#                    if begin_idx not in atoms_to_use or end_idx not in atoms_to_use:
+#                        continue
+#                    
+#                    begin_is_ring = begin_idx in atoms_ring
+#                    end_is_ring = end_idx in atoms_ring
+#                    begin_is_alpha = begin_idx in alpha_atoms
+#                    end_is_alpha = end_idx in alpha_atoms
+#    
+#                    is_ring_alpha_bond = (
+#                        begin_is_ring and end_is_alpha
+#                    ) or (
+#                        end_is_ring and begin_is_alpha
+#                    )
+#    
+#                    if is_ring_alpha_bond:
+#                        # Read the original bond type from the original molecule,
+#                        # not from the kekulized rendering molecule.
+#                        original_bond = original_mol.GetBondBetweenAtoms(
+#                            begin_idx,
+#                            end_idx
+#                        )
+#    
+#                        bond_symbols[bond.GetIdx()] = ring_alpha_bond_symbol(
+#                            original_bond
+#                        )
+#    
+#                alpha_smiles = Chem.MolFragmentToSmiles(
+#                    alpha_mol,
+#                    atomsToUse=list(atoms_to_use),
+#                    bondSymbols=bond_symbols,
+#                    isomericSmiles=False,
+#                    kekuleSmiles=True,
+#                    canonical=True,
+#                    allBondsExplicit=False,
+#                )
+#    
+#                alpha_smiles_list.append(alpha_smiles)
+#    
+#            except Exception:
+#                alpha_smiles_list.append(self._fallback_ring_smiles(i))
+#    
+#        return alpha_smiles_list
+
     def get_macrocycle_alpha_atoms_smarts(self):
         """
         Detailed SMARTS pattern for the macrocycle ring plus alpha atoms.
