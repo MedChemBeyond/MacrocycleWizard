@@ -183,21 +183,22 @@ class OnionAnalyzer(MacrocycleCalculator):
 
     def _alpha_atom_smarts(self, atom, ring_info):
         """
-        Detailed SMARTS token for one alpha atom.
+        Only included aromatic information and hybridisation
+
         """
         symbol = atom.GetSymbol()
         if atom.GetIsAromatic():
             symbol = symbol.lower()
 
-        deg = atom.GetDegree()
-        num_hs = atom.GetTotalNumHs()
-
-        ring_sizes = [
-            len(ring)
-            for ring in ring_info.AtomRings()
-            if atom.GetIdx() in ring
-        ]
-        ring_str = "".join(f"&r{size}" for size in sorted(ring_sizes))
+        #deg = atom.GetDegree()
+        #num_hs = atom.GetTotalNumHs()
+#
+        #ring_sizes = [
+        #    len(ring)
+        #    for ring in ring_info.AtomRings()
+        #    if atom.GetIdx() in ring
+        #]
+        #ring_str = "".join(f"&r{size}" for size in sorted(ring_sizes))
 
         hyb = atom.GetHybridization()
         hyb_map = {
@@ -209,7 +210,7 @@ class OnionAnalyzer(MacrocycleCalculator):
         }
         hyb_str = hyb_map.get(hyb, "")
 
-        return f"[{symbol}&D{deg}&H{num_hs}{ring_str}{hyb_str}]"
+        return f"[{symbol}{hyb_str}]"
 
     def get_macrocycle_ring_smiles(self):
         """
