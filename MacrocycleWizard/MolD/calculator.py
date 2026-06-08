@@ -195,6 +195,7 @@ class MolCalculator:
           "J42_Benzimidazole_Count": self.groupj.get_J42_Benzimidazole_Count(),
           "J43_Triazole_124_Count": self.groupj.get_J43_Triazole_124_Count(),
           "J44_Tetrahydrofuran_Count": self.groupj.get_J44_Tetrahydrofuran_Count(),
+          
           "K01_Weiner": self.groupk.get_K01_Weiner(),
           "K02_Harary": self.groupk.get_K02_Harary(),
           "K03_Balaban": self.groupk.get_K03_Balaban(),
