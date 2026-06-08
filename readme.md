@@ -115,7 +115,7 @@ In specific:
 - `D07_Normalised_Num_Sub_MRS`: Ratio of substituent count to macrocycle ring size
 - `D08_Normalised_Num_Periph_MRS`: Ratio of peripheral atoms to macrocycle ring size
 - `D09_Max_Substituent_Size`, `D10_Min_Substituent_Size`, `D11_Mean_Substituent_Size`, `D12_Substituent_Size_StdDev`, `D13_Substituent_Size_CV`: Statistical measures of substituent size (max, min, mean, StdDev, CV)
-- `D14_Max_Gap_Size`, `D15_Min_Gap_Size`, `D16_Mean_Gap_Size`, `D17_Gap_Size_StdDev`, `D18_Gap_Size_CV`: Statistical measures of gap sizes between substituted positions (max, min, mean, StdDev, CV)
+- `D14_Max_Pair_Spacing`, `D15_Min_Pair_Spacing`, `D16_Mean_Pair_Spacing`, `D17_Pair_Spacing_StdDev`, `D18_Pair_Spacing_CV`: Statistical measures of Pair_Spacing values between substituted positions (max, min, mean, StdDev, CV)
   
 ![image](readme_img/1.png)
 
@@ -282,4 +282,4 @@ This means there is at least one compounds that has no ring at all. Please check
 If you have any question, please 📧 Email [Qiushi Feng](mailto:qiushi.feng@unito.it)
 
 ## Acknowledgement 
-🇪🇺This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916. Qiushi Feng would like to would like to thank [Saw Simeon](https://www.linkedin.com/in/sawsimeon/) for his contribution in this project. And also thank [Chenglong Li](https://maxchenglong.github.io/) for his advice in the code refactoring in the early stage of this project. 
+🇪🇺This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916. Qiushi Feng would like to would like to thank [Saw Simeon](https://www.linkedin.com/in/sawsimeon/) for his contribution in this project. And also thank [Chenglong Li](https://maxchenglong.github.io/) for his advice in the code refactoring in the early stage of this project.

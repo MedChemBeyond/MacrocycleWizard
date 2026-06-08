@@ -77,12 +77,11 @@ class MolCalculator:
           "D11_Mean_Substituent_Size": self.groupd.get_D11_Mean_Substituent_Size(),
           "D12_Substituent_Size_Standard_Deviation": self.groupd.get_D12_Substituent_Size_Standard_Deviation(),
           "D13_Substituent_Size_Coefficient_of_Variation": self.groupd.get_D13_Substituent_Size_Coefficient_of_Variation(),
-          "D14_Max_Gap_Size": self.groupd.get_D14_Max_Gap_Size(),
-          "D15_Min_Gap_Size": self.groupd.get_D15_Min_Gap_Size(),
-          "D16_Mean_Gap_Size": self.groupd.get_D16_Mean_Gap_Size(),
-          "D17_Gap_Size_Standard_Deviation": self.groupd.get_D17_Gap_Size_Standard_Deviation(),
-          "D18_Gap_Size_Coefficient_of_Variation": self.groupd.get_D18_Gap_Size_Coefficient_of_Variation(),
-
+          "D14_Max_Pair_Spacing": self.groupd.get_D14_Max_Pair_Spacing(),
+          "D15_Min_Pair_Spacing": self.groupd.get_D15_Min_Pair_Spacing(),
+          "D16_Mean_Pair_Spacing": self.groupd.get_D16_Mean_Pair_Spacing(),
+          "D17_Pair_Spacing_Standard_Deviation": self.groupd.get_D17_Pair_Spacing_Standard_Deviation(),
+          "D18_Pair_Spacing_Coefficient_of_Variation": self.groupd.get_D18_Pair_Spacing_Coefficient_of_Variation(),
 
 
           "E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio": self.groupe.get_E01_Substituent_Heteroatom_to_Substituent_Heavy_Atom_Ratio(),
