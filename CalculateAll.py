@@ -7,6 +7,7 @@ Author: MacrocycleWizard
 
 import pandas as pd
 from MacrocycleWizard.MolD.calculator import MolCalculator
+from MacrocycleWizard.Onion.Onion import OnionAnalyzer
 import sys
 import traceback
 
@@ -38,8 +39,17 @@ def _clean_smiles(smiles):
 
 def _calculate_molecule_batch(smiles_values):
     smiles_list = [_clean_smiles(smiles) for smiles in smiles_values]
-    calculator = MolCalculator(smiles_list)
-    return calculator.calculate_all()
+    descriptor_df = MolCalculator(smiles_list).calculate_all()
+    onion_df = OnionAnalyzer(smiles_list).get_all_onion_layers()
+    if "SMILES" in onion_df.columns:
+        onion_df = onion_df.drop(columns=["SMILES"])
+    return pd.concat(
+        [
+            descriptor_df.reset_index(drop=True),
+            onion_df.reset_index(drop=True),
+        ],
+        axis=1,
+    )
 
 
 def _calculate_rows(row_items, smiles_col, id_col):

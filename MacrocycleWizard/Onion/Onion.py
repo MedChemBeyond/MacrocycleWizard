@@ -1041,6 +1041,9 @@ class OnionAnalyzer(MacrocycleCalculator):
         # Get all onion layers
         ring_smiles = self.get_macrocycle_ring_smiles()
         peripheral_smiles = self.get_macrocycle_peripheral_smiles()
+        substituent_smiles = self.get_macrocycle_substituent_smiles()
+        alpha_atoms_smarts = self.get_macrocycle_alpha_atoms_smarts()
+        alpha_atoms_smarts_simple = self.get_macrocycle_alpha_atoms_smarts_simple()
         alpha_atoms_smiles = self.get_macrocycle_alpha_atoms_smiles()
 
         #attached_smiles = self.get_attached_groups()
@@ -1053,6 +1056,9 @@ class OnionAnalyzer(MacrocycleCalculator):
             'SMILES': self.smiles,
             'Macrocycle_Ring_SMILES': ring_smiles,
             'Macrocycle_Peripheral_SMILES': peripheral_smiles,
+            'Macrocycle_Substituent_SMILES': substituent_smiles,
+            'Macrocycle_Alpha_Atoms_SMARTS': alpha_atoms_smarts,
+            'Macrocycle_Alpha_Atoms_SMARTS_Simple': alpha_atoms_smarts_simple,
             'Macrocycle_Alpha_Atoms_SMILES': alpha_atoms_smiles,
             #'Attached_Groups_SMILES': attached_smiles,
             #'Macrocycle_Ring_SMILES_Nonstripped': ring_smiles_nonstripped,
