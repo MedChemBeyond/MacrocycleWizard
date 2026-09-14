@@ -98,7 +98,7 @@ def calculate_molds(input_file="Test_small.csv", output_file="test_result_small.
         Name of molecule ID column (default: "ID")
     """
 
-    df_input = pd.read_csv(input_file, encoding="utf-8-sig")
+    df_input = pd.read_csv(input_file, encoding="utf_8_sig")
     if smiles_col not in df_input.columns:
         raise KeyError(smiles_col)
     
@@ -179,7 +179,7 @@ def main():
         sys.exit(1)
     except KeyError as e:
         print(f"\n✗ Error: Column {e} not found in input file!")
-        print(f"  Available columns: {pd.read_csv(input_file, encoding='utf-8-sig').columns.tolist()}")
+        print(f"  Available columns: {pd.read_csv(input_file, encoding='utf_8_sig').columns.tolist()}")
         sys.exit(1)
     except Exception as e:
         print(f"\n✗ Error: {str(e)}")
