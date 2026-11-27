@@ -60,7 +60,8 @@ class GroupD(MacrocycleCalculator):
                         if frag_heavy_atoms == 1:
                             peripheral_count += 1
 
-                subFlexibility = (Descriptors.NumRotatableBonds(mol)+1)/(ha-ring_size-peripheral_count+1)
+                denom = ha - ring_size - peripheral_count + 1
+                subFlexibility = (Descriptors.NumRotatableBonds(mol) + 1) / denom if (mol is not None and denom > 0) else 0.0
                 D02_Substituent_Flexibility_Ratio.append(subFlexibility)
 
             return D02_Substituent_Flexibility_Ratio

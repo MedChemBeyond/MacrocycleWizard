@@ -2,7 +2,7 @@
 
 __version__ = "0.1.0"
 
-#from .MolD.base import MacrocycleCalculator
+from .MolD.base import MacrocycleCalculator
 
 # Import all groups
 from .MolD.basic.GroupA import GroupA

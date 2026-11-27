@@ -69,10 +69,7 @@ class GroupF(MacrocycleCalculator):
                 for frag_smi in fragments:
                     frag_mol = Chem.MolFromSmiles(frag_smi)
                     if frag_mol:
-                        frag_ring_info = frag_mol.GetRingInfo()
-                        for atom in frag_mol.GetAtoms():
-                            if frag_ring_info.NumAtomRings(atom.GetIdx()) >= 2:
-                                substituent_bridgehead += 1
+                        substituent_bridgehead += rdMolDescriptors.CalcNumBridgeheadAtoms(frag_mol)
             macrocycle_bridgehead = max(0, total_bridgehead - substituent_bridgehead)
             bridgehead_atom_in_macrocycle_ring_ratio = macrocycle_bridgehead / ring_size if ring_size > 0 else 0
             F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio.append(bridgehead_atom_in_macrocycle_ring_ratio)

@@ -65,7 +65,7 @@ class MolCalculator:
 
 
           "D01_Substituent_Fsp3_Ratio": self.groupd.get_D01_Substituent_Fsp3_Ratio(),
-          "D02_Substituent_Flexibility_Ratio_Ring": self.groupd.get_D02_Substituent_Flexibility_Ratio(),
+          "D02_Substituent_Flexibility_Ratio": self.groupd.get_D02_Substituent_Flexibility_Ratio(),
           "D03_Fragment_Rigid_Bond": self.groupd.get_D03_Fragment_Rigid_Bond(),
           "D04_Large_Substituent_Count": self.groupd.get_D04_Large_Substituent_Count(),
           "D05_Small_Substituent_Count": self.groupd.get_D05_Small_Substituent_Count(),
@@ -103,12 +103,12 @@ class MolCalculator:
 
 
 
-          "F01_Spiro_atom_Normalised": self.groupf.get_F01_Spiro_Atom_in_Macrocycle_Ring_Ratio(),
-          "F02_Fused_bond_Normalised": self.groupf.get_F02_Fused_Bond_in_Macrocycle_Ring_Ratio(),
-          "F03_Bridgehead_atoms_Normalised": self.groupf.get_F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio(),
-          "F04_Bridge_Rings_Normalised": self.groupf.get_F04_Bridge_Ring_in_Macrocycle_Ring_Ratio(),
-          "F05_Bridge_Atoms_Normalised": self.groupf.get_F05_Bridge_Atom_in_Macrocycle_Ring_Ratio(),
-          "F06_Restricted_Fraction": self.groupf.get_F06_Restricted_Bond_in_Macrocycle_Ring_Ratio(),
+          "F01_Spiro_Atom_in_Macrocycle_Ring_Ratio": self.groupf.get_F01_Spiro_Atom_in_Macrocycle_Ring_Ratio(),
+          "F02_Fused_Bond_in_Macrocycle_Ring_Ratio": self.groupf.get_F02_Fused_Bond_in_Macrocycle_Ring_Ratio(),
+          "F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio": self.groupf.get_F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio(),
+          "F04_Bridge_Ring_in_Macrocycle_Ring_Ratio": self.groupf.get_F04_Bridge_Ring_in_Macrocycle_Ring_Ratio(),
+          "F05_Bridge_Atom_in_Macrocycle_Ring_Ratio": self.groupf.get_F05_Bridge_Atom_in_Macrocycle_Ring_Ratio(),
+          "F06_Restricted_Bond_in_Macrocycle_Ring_Ratio": self.groupf.get_F06_Restricted_Bond_in_Macrocycle_Ring_Ratio(),
 
           "G01_Weiner_Ring": self.groupg.get_G01_Weiner_Ring(),
           "G02_Harary_Ring": self.groupg.get_G02_Harary_Ring(),

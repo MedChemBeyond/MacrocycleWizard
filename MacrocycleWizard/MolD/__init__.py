@@ -1,10 +1,10 @@
 """MacrocycleWizard/MolD/__init__.py"""
 
 
-#from . import base
-#from . import basic
-#from . import general
-#from . import specific
+from . import base
+from . import basic
+from . import general
+from . import specific
 
 # Import Basic Group
 from .basic.GroupA import GroupA

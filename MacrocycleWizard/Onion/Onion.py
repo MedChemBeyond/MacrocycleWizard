@@ -592,9 +592,19 @@ class OnionAnalyzer(MacrocycleCalculator):
                         ring_info=query_ri
                     )
 
+                bonds_to_use = []
+                for bond in smarts_mol.GetBonds():
+                    b_idx = bond.GetBeginAtomIdx()
+                    e_idx = bond.GetEndAtomIdx()
+                    if b_idx in atoms_to_use and e_idx in atoms_to_use:
+                        if b_idx in alpha_atoms and e_idx in alpha_atoms:
+                            continue
+                        bonds_to_use.append(bond.GetIdx())
+
                 fragment_smarts = Chem.MolFragmentToSmiles(
                     smarts_mol,
                     atomsToUse=list(atoms_to_use),
+                    bondsToUse=bonds_to_use,
                     atomSymbols=custom_symbols,
                     allBondsExplicit=True,
                     isomericSmiles=False,
@@ -710,9 +720,19 @@ class OnionAnalyzer(MacrocycleCalculator):
                         # Alpha bond is always shown as a simple single bond.
                         bond_symbols[bond.GetIdx()] = "-"
 
+                bonds_to_use = []
+                for bond in smarts_mol.GetBonds():
+                    b_idx = bond.GetBeginAtomIdx()
+                    e_idx = bond.GetEndAtomIdx()
+                    if b_idx in atoms_to_use and e_idx in atoms_to_use:
+                        if b_idx in alpha_atoms and e_idx in alpha_atoms:
+                            continue
+                        bonds_to_use.append(bond.GetIdx())
+
                 hybrid_smarts = Chem.MolFragmentToSmiles(
                     smarts_mol,
                     atomsToUse=list(atoms_to_use),
+                    bondsToUse=bonds_to_use,
                     atomSymbols=atom_symbols,
                     bondSymbols=bond_symbols,
                     isomericSmiles=False,
@@ -1087,14 +1107,9 @@ class OnionAnalyzer(MacrocycleCalculator):
             'Macrocycle_Ring_SMILES': ring_smiles,
             'Macrocycle_Peripheral_SMILES': peripheral_smiles,
             'Macrocycle_Substituent_SMILES': substituent_smiles,
+            'Macrocycle_Alpha_Atoms_SMILES': alpha_atoms_smiles,
             'Macrocycle_Alpha_Atoms_SMARTS': alpha_atoms_smarts,
             'Macrocycle_Alpha_Atoms_SMARTS_Simple': alpha_atoms_smarts_simple,
-            'Macrocycle_Alpha_Atoms_SMILES': alpha_atoms_smiles,
-            #'Attached_Groups_SMILES': attached_smiles,
-            #'Macrocycle_Ring_SMILES_Nonstripped': ring_smiles_nonstripped,
-            #'Murcko_Scaffold_SMILES': murcko_scaffolds,
-            #'Generic_Murcko_Scaffold_SMILES': generic_scaffolds,
-        
         })
         
         return onion_df

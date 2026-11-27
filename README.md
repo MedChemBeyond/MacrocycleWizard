@@ -1,38 +1,29 @@
-# Macrocycle Wizard 🧙, a Powerful Tool for Macrocyclic Molecular Descriptor Calculation
+# Macrocycle Wizard 🧙 — An Open-Source Toolkit for Macrocyclic Molecular Descriptor Calculation & Structural Analysis
 
-Author: Qiushi Feng (冯秋实), from [MedChem beyond lab](https://www.cassmedchem.unito.it) at UniTo, Italy🇮🇹.
-
-Last Update : **Jun 12th, 2026** ; Current Version: **3.0 Beta**
-
-### What's New in this Update?
-
-
-
-
-## Important Notice ⚠️
-Please notice that this python script is for **internal use only**. It is NOT ❌ ready for publish yet.
+Author: Qiushi Feng (冯秋实), from [MedChem Beyond Lab](https://www.cassmedchem.unito.it) at the University of Turin (UniTo), Italy 🇮🇹.
 
 ## Introduction
-This **open-source** and **free** python package allows users to calculate molecular descriptors (MolDs) for macrocyclic compounds (MC). This will help users to identify and classify different kinds of macrocycle compounds. It can also help with machine learning models for MC properties. The package mainly includes three sections: MolDs calculator, Macrocycle Onion Analyser (which is a hierarchical macrocycle structure study tool), and figure creator.
+**Macrocycle Wizard** is a **free and open-source** Python toolkit dedicated to macrocyclic compounds (MCs) for medicinal chemistry and cheminformatics applications. Taking SMILES strings as input, it enables rapid calculation of **151 two-dimensional (2D) molecular descriptors (MolDs)** (including 62 macrocycle-specific descriptors), hierarchical structural decomposition via the **Macrocycle Onion** framework, and publication-quality 2D structure visualization via the **Figure Creator**.
 
+For users who prefer a no-code graphical interface, Macrocycle Wizard is also available as an online web server at **[https://www.cassmedchem.unito.it/macrocyclewizard](https://www.cassmedchem.unito.it/macrocyclewizard)** (source code: [MacrocycleWizard_ST](https://github.com/MedChemBeyond/MacrocycleWizard_ST)).
 
 ## Package Installation
 
-**⚠️ Attention this installation is for test only**
+### Method 1: Install from PyPI
 
-### Method 1: Install from GitHub (Recommended for Users)
+> *Coming soon (PyPI release pending).*
+
+### Method 2: Install from GitHub (Recommended)
 ```bash
 # Create and activate a virtual environment (recommended)
 python -m venv mcw_env
-source mcw_env/bin/activate
-
-# On Windows: mcw_env\Scripts\activate
+source mcw_env/bin/activate  # On Windows: mcw_env\Scripts\activate
 
 # Install the package
 pip install git+https://github.com/MedChemBeyond/MacrocycleWizard.git
 ```
 
-### Method 2: Install from Source (For Developers)
+### Method 3: Install from Source (For Developers)
 
 If you want to modify the code or contribute to development:
 ```bash
@@ -52,30 +43,37 @@ pip install -e .
 ```bash
 python -c "from MacrocycleWizard import MacrocycleWizard; print('Installation successful!')"
 ```
+
 ### Requirements
 
-MacrocycleWizard requires Python 3.7 or newer, please refer to `requirements.txt`
-
+MacrocycleWizard requires Python 3.7 or newer. Please refer to `requirements.txt` for the required dependencies.
 
 ### Working with Jupyter Notebooks
 
-MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb` for a complete demonstration. We recommend you try this notebook **first to ensure the environment setup is ready**.For example,please ensure your enviroment is under **mcw_env** if you used `Method 1: Install from GitHub (Recommended for Users)`.
+MacrocycleWizard works smoothly in Jupyter Notebooks. See the provided `Example.ipynb` for a complete demonstration. We recommend trying this notebook **first to ensure your environment setup is ready** (for example, make sure your kernel is using the `mcw_env` environment).
 
-You can also refer to it to make your own python project according to this example notebook. We also prepared `test.csv` which include around 150 macrocyclic molecules for test. **You can also try with your own test sets.**
+We provide `Test_small.csv` (a quick demo set) and `Test_large.csv` (a larger benchmark set) for testing. **You can also try with your own datasets.**
 
 ### Working with Python Script
 
-We provided a python script `CalculateAll.py` as an exmaple. You can run  `python CalculateAll.py`
-in your terminal. This python script is to calculate all numerical molecular descriptors we provide.
+We provide a ready-to-use Python script `CalculateAll.py` to calculate all 151 numerical molecular descriptors and all Macrocycle Onion layers in one run:
+
+```bash
+python CalculateAll.py Test_small.csv test_result_small.csv
+```
 
 ## Functions
 
 ### MolDs
 
-In order to describe a MC as comprehensively as possible, we propose **151** MolDs.
-The **151** MolDs include basic descriptors (Group A, 1 group), macrocycle specific descriptors (Group B-G, 6 groups) and general descriptors (Group H-K, 4 groups).
-Most of them are inspired from [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f), [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093),
-[Ertl et al., 2020](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754), [Ertl et al., 2025](https://www.sciencedirect.com/science/article/pii/S0223523425009432) and [Ertl et al., 2021](https://chemrxiv.org/engage/chemrxiv/article-details/60c7558aee301c5479c7b1be).
+To describe a macrocyclic compound as comprehensively as possible, we propose **151** 2D MolDs organized into **3 categories** and **11 groups (A–K)**:
+- **Basic Descriptors** (Group A, 8 MolDs)
+- **Macrocycle-Specific Descriptors** (Groups B–G, 62 MolDs)
+- **General Descriptors** (Groups H–K, 81 MolDs)
+
+![Molecular descriptor classification exemplified by enlicitide](readme_img/MolD_classification.png)
+
+Most descriptors are inspired by [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f), [Cao et al., 2013](https://academic.oup.com/bioinformatics/article/29/8/1092/233093), [Ertl et al., 2020](https://pubs.acs.org/doi/10.1021/acs.jmedchem.0c00754), [Ertl et al., 2025](https://www.sciencedirect.com/science/article/pii/S0223523425009432), and [Ertl et al., 2021](https://chemrxiv.org/engage/chemrxiv/article-details/60c7558aee301c5479c7b1be).
 
 The **151** MolDs are divided into **11** groups:
 
@@ -114,8 +112,8 @@ The **151** MolDs are divided into **11** groups:
 | Macrocycle_Peripheral_SMILES         | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)) | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f))                                                                                                                                                                                                  |                                   |
 | Macrocycle_Substituent_SMILES        | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)) | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f))                                                                                                                                                                                                  |                                   |
 | Macrocycle_Alpha_Atoms_SMILES        | New                    | The first heavy atom(s) directly linked to the macrocycle ring. Note: The output only shows the atom and its position on the macrocycle ring; the chemical bond type, e.g., double bond or aromatic bond, is not shown. |                                   |
-| Macrocycle_Alpha_Atoms_SMARTS        | New                    | SMARTS of macrocycle alpha atoms. Only the alpha atom(s) are used for SMARTS searching. The macrocycle ring atoms are shown in SMILES.                                                                                  |                                   |
-| Macrocycle_Alpha_Atoms_SMARTS_Simple | New                    | SMARTS of macrocycle alpha atoms. Both macrocycle ring atoms and alpha atoms are used for SMARTS searching.                                                                                                             |                                   |
+| Macrocycle_Alpha_Atoms_SMARTS        | New                    | SMARTS of macrocycle alpha atoms. Both macrocycle ring atoms and alpha atoms are encoded as SMARTS tokens for substructure searching.                                                                                    |                                   |
+| Macrocycle_Alpha_Atoms_SMARTS_Simple | New                    | Hybrid SMARTS of macrocycle alpha atoms. Only the alpha atom(s) are encoded as SMARTS tokens; the macrocycle ring atoms are shown as ordinary SMILES atoms.                                                              |                                   |
 | **For Description Only:** |  |  |  |
 | Macrocycle Fragment                  | New                    | Peripheral + substituent, i.e., all atom groups attached to the macrocycle ring, regardless of whether they contain only one heavy atom or more than one heavy atom.                                                    | (Not shown in the calculation)    |
 
@@ -169,7 +167,7 @@ The **151** MolDs are divided into **11** groups:
 | MolDs ID                                           | MolDs Source                       | Definition                                                                                                     | Original Definition, if Different                                                                                                                                                 | Calculation Details                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | -------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | D01_Substituent_Fsp3_Ratio                         | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.64 | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.64                                                                             |                                                                                                                                                                                   | 1. Identify the main macrocycle ring and select all atoms outside this ring as fragment atoms, and keep only fragments with at least 2 heavy atoms using `HeavyAtomCount`.<br>2. Count all carbon atoms in the substituent and the sp³ carbons using `atom.GetHybridization() == Chem.HybridizationType.SP3`, then calculate:<br>`Substituent Fsp3 Ratio = sp3 substituent carbons / all carbon atoms in the substituent`                                                                                                                                                                                                                                                |
-| D02_Substituent_Flexibility_Ratio_Ring             | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.87 | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.87                                                                             |                                                                                                                                                                                   | 1. Identify all fragment atoms outside the main macrocycle ring, then count peripheral fragments with exactly 1 heavy atom using `HeavyAtomCount`.<br>2. Count the molecule rotatable bonds using `Descriptors.NumRotatableBonds`, then calculate:<br>`Substituent Flexibility Ratio Ring = (numRotatableBonds + 1) / (HA - ring size - peripheral fragment count + 1)`                                                                                                                                                                                                                                                                                                      |
+| D02_Substituent_Flexibility_Ratio                  | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.87 | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.87                                                                             |                                                                                                                                                                                   | 1. Identify all fragment atoms outside the main macrocycle ring, then count peripheral fragments with exactly 1 heavy atom using `HeavyAtomCount`.<br>2. Count the molecule rotatable bonds using `Descriptors.NumRotatableBonds`, then calculate:<br>`Substituent Flexibility Ratio Ring = (numRotatableBonds + 1) / (HA - ring size - peripheral fragment count + 1)`                                                                                                                                                                                                                                                                                                      |
 | D03_Fragment_Rigid_Bond                            | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.88 | All of the bonds that link to the macrocycle ring minus the rotatable bonds                                    | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.88<br>`subRotation = subConnectionDoubleBond + numNonSpiroFusedRings + numSpiroRings`****Here we use all bonds - rotatable bonds instead. | 1. Identify the main macrocycle ring, then check every bond with `mol.GetBonds()` to find bonds directly linking ring atoms to non-ring fragment atoms.<br>2. Count all ring and fragment linking bonds, then count the rotatable ones as single, non-ring, non-hydrogen bonds using `bond.GetBondType()`, `bond.IsInRing()`, and `atom.GetAtomicNum()`. Calculate:<br>`Fragment Rigid Bond = total ring and fragment linking bonds - rotatable ring and fragment linking bonds`                                                                                                                                                                                         |
 | D04_Large_Substituent_Count                        | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.10 | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.10                                                                             |                                                                                                                                                                                   | 1. Identify all fragment atoms outside the main macrocycle ring.<br>2. Count fragments by heavy-atom size, then calculate:<br>`Large Substituent Count = number of fragments with at least 5 heavy atoms`<br>`Small Substituent Count = number of fragments with 2–4 heavy atoms`                                                                                                                                                                                                                                                                                                                                                                                        |
 | D05_Small_Substituent_Count                        | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.11 | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.11                                                                             |                                                                                                                                                                                   | 1. Identify all fragment atoms outside the main macrocycle ring.<br>2. Count fragments by heavy-atom size, then calculate:<br>`Large Substituent Count = number of fragments with at least 5 heavy atoms`<br>`Small Substituent Count = number of fragments with 2–4 heavy atoms`                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -214,7 +212,7 @@ The **151** MolDs are divided into **11** groups:
 | -------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | F01_Spiro_Atom_in_Macrocycle_Ring_Ratio      | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.35 | Count of ring atoms that are connected to the main MC ring via a unique atom, normalised by the macrocycle ring size                                                                                                                                                                                                        | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)) counted the number of spiro rings. But the number should be the same. The calculation result is the number, not the normalised ratio.                                                                                    | 1. Identify the main macrocycle ring and get all ring systems in the molecule using `mol.GetRingInfo().AtomRings()`.<br>2. For each atom in the main macrocycle ring, check which rings contain this atom.<br>3. If the atom belongs to two or more rings, compare each pair of these rings using `set(ring1).intersection(set(ring2))`.<br>4. Count the atom as a spiro atom only when two rings share exactly one atom, and this shared atom is the macrocycle atom being checked.<br>5. Calculate the spiro-atom ratio as:<br>`Spiro Atom in Macrocycle Ring Ratio = number of macrocycle spiro atoms / macrocycle ring size`                                                                                                          |
 | F02_Fused_Bond_in_Macrocycle_Ring_Ratio      | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.36 | Count of bonds that are connected to the main MC ring via a unique bond, normalised by the macrocycle ring size                                                                                                                                                                                                             | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)) counted the number of fused rings. But the number should be the same. Different from MolD No.35, they did normalisation for fused rings.                                                                                 | 1. Identify the main macrocycle ring and get all rings in the molecule using `mol.GetRingInfo().AtomRings()`.<br>2. Build the set of macrocycle bonds by checking adjacent macrocycle atoms with `mol.GetBondBetweenAtoms()` and storing each bond index using `bond.GetIdx()`.<br>3. For each non-macrocycle ring, find the atoms it shares with the macrocycle using `set(ring).intersection(macrocycle_atoms_set)`.<br>4. Count a fused bond only when the non-macrocycle ring shares exactly two atoms with the macrocycle, and these two atoms are directly bonded by a macrocycle bond.<br>5. Calculate the fused-bond ratio as:<br>`Fused Bond in Macrocycle Ring Ratio = number of fused macrocycle bonds / macrocycle ring size` |
-| F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio | New, directly provided by RDKit    | Number of bridgehead atoms, i.e., atoms shared between rings that share at least two bonds, within the macrocycle ring, normalised by the macrocycle ring size                                                                                                                                                              | What ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.37 counted, i.e., bridge, is the bond(s) that make the bridge ring. Counting the ring and atom is more suitable for the RDKit package. Therefore, the original definition is not included in this project. | 1. Calculate the total number of bridgehead atoms in the whole molecule using `rdMolDescriptors.CalcNumBridgeheadAtoms(mol)`.<br>2. In each fragment, use `frag_mol.GetRingInfo()` and count atoms that belong to two or more rings with `NumAtomRings(atom.GetIdx()) >= 2`.<br>3. Estimate macrocycle bridgehead atoms as:<br>`macrocycle bridgehead atoms = total bridgehead atoms - fragment bridgehead atoms`<br>4. Calculate the bridgehead-atom ratio as:<br>`Bridgehead Atom in Macrocycle Ring Ratio = macrocycle bridgehead atoms / macrocycle ring size`                                                                                                                                                                        |
+| F03_Bridgehead_Atom_in_Macrocycle_Ring_Ratio | New, directly provided by RDKit    | Number of bridgehead atoms, i.e., atoms shared between rings that share at least two bonds, within the macrocycle ring, normalised by the macrocycle ring size                                                                                                                                                              | What ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.37 counted, i.e., bridge, is the bond(s) that make the bridge ring. Counting the ring and atom is more suitable for the RDKit package. Therefore, the original definition is not included in this project. | 1. Calculate the total number of bridgehead atoms in the whole molecule using `rdMolDescriptors.CalcNumBridgeheadAtoms(mol)`.<br>2. Calculate bridgehead atoms in each substituent fragment using `rdMolDescriptors.CalcNumBridgeheadAtoms(frag_mol)`.<br>3. Estimate macrocycle bridgehead atoms as:<br>`macrocycle bridgehead atoms = max(0, total bridgehead atoms - fragment bridgehead atoms)`<br>4. Calculate the bridgehead-atom ratio as:<br>`Bridgehead Atom in Macrocycle Ring Ratio = macrocycle bridgehead atoms / macrocycle ring size` |
 | F04_Bridge_Ring_in_Macrocycle_Ring_Ratio     | New                                | Count of ring(s) that make a bridge ring with the MC, normalised by the macrocycle ring size. The condition might be:<br>i) A ring that has three or more atoms in common with the main ring, i.e., MC.<br>ii) A ring that has two atoms in common with the main ring, but the two atoms are not adjacent on the main ring. |                                                                                                                                                                                                                                                 | 1. Find chemically relevant rings in the molecule, then define the largest ring as the main macrocycle ring.<br>2. For each other ring, find the atoms shared with the macrocycle using `set(ring).intersection(main_ring_atoms)`.<br>3. Count the ring as a bridge ring if it shares three or more atoms with the macrocycle.<br>4. If the ring shares exactly two atoms, check whether these atoms are directly bonded using `mol.GetBonds()` and `bond.GetBeginAtomIdx()` / `bond.GetEndAtomIdx()`; count it only when the two atoms are not adjacent.<br>5. Calculate the bridge-ring ratio as:<br>`Bridge Ring in Macrocycle Ring Ratio = number of bridge rings / macrocycle ring size`                                             |
 | F05_Bridge_Atom_in_Macrocycle_Ring_Ratio     | New                                | The number of atom(s) that make a bridge ring, as defined in F04                                                                                                                                                                                                                                                            |                                                                                                                                                                                                                                                 | 1. Identify bridge rings using the same rule as F04: rings sharing three or more macrocycle atoms, or sharing two non-adjacent macrocycle atoms.<br>2. For each bridge ring, collect all atoms that are also part of the main macrocycle using `set(ring).intersection(macrocycle_atoms)`.<br>3. Count these shared macrocycle atoms as bridge atoms, including bridgehead atoms.<br>4. Calculate the bridge-atom ratio as:<br>`Bridge Atom in Macrocycle Ring Ratio = number of macrocycle bridge atoms / macrocycle ring size`                                                                                                                                                                                                          |
 | F06_Restricted_Bond_in_Macrocycle_Ring_Ratio | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.82 | ([Viarengo-Baker, 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)), MolD No.82                                                                                                                                                                                                                                                                                          |                                                                                                                                                                                                                                                 | 1. Count bonds in the macrocycle that are rigidified:<br>- Bonds that are part of a ring fusion<br>- Bridge bonds<br>- Amide bonds<br>- Double, triple, and aromatic bonds<br>2. Add them together and divide by the macrocycle ring size.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -284,100 +282,84 @@ The **151** MolDs are divided into **11** groups:
 ##### Group K: Topological and Connectivity Descriptors of General Macrocyclic Compound
 | MolDs ID      | MolDs Source | Definition                                                                                                                                                                                                                                                                                                                | Original Definition, if Different | Calculation Details                                               |
 | ------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
-| K01_Weiner    | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateWeiner()`.    |
-| K02_Harary    | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateHarary()`.    |
-| K03_Balaban   | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateBalaban()`.   |
-| K04_BertzCT   | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateBertzCT()`.   |
-| K05_Xu        | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateXuIndex()`.   |
-| K06_Petitjean | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculatePetitjean()`. |
-| K07_Zagreb1   | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateZagreb1()`.   |
-| K08_Zagreb2   | New          | The topological and connectivity values of the macrocycle ring. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateZagreb2()`.   |
+| K01_Weiner    | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateWeiner()`.    |
+| K02_Harary    | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateHarary()`.    |
+| K03_Balaban   | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateBalaban()`.   |
+| K04_BertzCT   | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateBertzCT()`.   |
+| K05_Xu        | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateXuIndex()`.   |
+| K06_Petitjean | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculatePetitjean()`. |
+| K07_Zagreb1   | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateZagreb1()`.   |
+| K08_Zagreb2   | New          | The topological and connectivity values of the general macrocyclic compound. All of these MolDs are calculated by the PyBioMed package.<br><br>The molecular descriptions can be found in: `https://www.researchgate.net/publication/235919348_manual_for_chemopy`<br><br>The package is from: `https://github.com/gadsbyfly/PyBioMed` |                                   | Count with the PyBioMed package: `topology.CalculateZagreb2()`.   |
 
 ### Macrocycle Onion
-We introduce the **Macrocycle Onion** framework—a systematic approach that generates multiple sub-structure descriptors for macrocyclic compounds, enabling layer-by-layer structural analysis at varying molecular detail levels like peeling the onion.
+We introduce the **Macrocycle Onion** framework—a systematic approach that decomposes macrocyclic compounds into hierarchical structural layers, enabling layer-by-layer analysis and scaffold-based analogue identification (like peeling an onion).
 
-
-| Output | Description |
-| ------ | ----------- |
-| `Macrocycle_Ring_SMILES` and `Macrocycle_Peripheral_SMILES` | Please check the definition of '**Ring**' and '**Peripheral**' on [Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f) |
-| `Macrocycle_Ring_SMILES_Nonstripped` | Macrocycle ring and the first substitutional fragment attached to the ring, regardless if it is a peripheral atom (HA = 1) or substitution (HA >= 2). |
-
-Besides the three **Macrocycle Onion** layers, we also provide:
+![Macrocycle Onion layer classification using telithromycin](readme_img/Macrocycle_Onion.png)
 
 | Output | Description |
 | ------ | ----------- |
-| `Murcko_Scaffold_SMILES` and `Generic_Murcko_Scaffold_SMILES` | The SMILES of Murcko Scaffold. For details, please refer `Example.ipynb` |
+| `Macrocycle_Ring_SMILES` | The primary macrocycle ring (MR), i.e., the largest ring system in the compound ([Viarengo-Baker et al., 2021](https://pubs.rsc.org/en/content/articlelanding/2021/sc/d0sc05788f)). |
+| `Macrocycle_Peripheral_SMILES` | The macrocycle ring plus peripheral atoms (single heavy-atom fragments directly attached to the MR). |
+| `Macrocycle_Substituent_SMILES` | The macrocycle ring plus substituent atoms (fragments with ≥ 2 heavy atoms attached to the MR). |
+| `Macrocycle_Alpha_Atoms_SMILES` | The macrocycle ring plus alpha atoms (the first heavy atom directly connected to the MR, regardless of fragment size). |
+| `Macrocycle_Alpha_Atoms_SMARTS` | SMARTS encoding of both macrocycle ring atoms and alpha atoms (preserving hybridization and aromaticity for substructure search). |
+| `Macrocycle_Alpha_Atoms_SMARTS_Simple` | Hybrid SMARTS where alpha atoms are encoded as detailed SMARTS tokens and macrocycle ring atoms are represented as ordinary SMILES atoms. |
 
+Encoding the Alpha Layer as SMARTS preserves atomic hybridization and aromaticity, avoiding artifact hydrogens introduced by fragment-based SMILES:
 
+![Representing the Alpha Layer as SMARTS](readme_img/Alpha_Layer_SMARTS.png)
 
 ### Figure Creator
 
-Here we provide tools that you can create high-quality PNG or SVG figures for macrocyclic compounds.
-
+The Figure Creator module generates publication-quality PNG or SVG 2D depictions for macrocyclic compounds and their Macrocycle Onion layers, with optional highlighting of the primary macrocycle ring.
 
 ## Common Problems and Solutions
 
 ### "ModuleNotFoundError" Error
 
-This means a Python library is missing. Run this command to install it in **Terminal (MacOS)** or **Command Prompt (Windows)**:
+This means a Python library is missing. Run this command to install it in **Terminal (macOS/Linux)** or **Command Prompt (Windows)**:
 
-```
+```bash
 pip install missing_library_name
 ```
 
-Example: `pip install molvs`
+Example: `pip install MolVS`
 
 ### Script Runs Slowly
 
-Please notice that the process of finding macrocycle rings might be time-consuming. The script uses tqdm to show progress. It may take time for many molecules. You can use fewer molecules for testing, or use a more powerful computer if possible.
-
-
+Finding macrocycle rings and computing 151 descriptors can be time-consuming on large libraries. The script uses `tqdm` to show progress. You can test with `Test_small.csv` first or split very large datasets into chunks.
 
 ### How to Use Different Input File Formats
 
-If your molecule data is not in CSV format, change the data reading part at the start. For txt files:
+If your molecule data is tab-separated (`.txt` / `.tsv`) rather than CSV, load it with `pandas.read_csv(..., sep="\t")` or `pandas.read_table(...)`:
 
 ```python
 import pandas as pd
-sample_data = pd.read_txt('your_file.txt')
+sample_data = pd.read_table("your_file.txt")
 ```
 
-### The symbols is not Shown Correctly in the Output File
+### Symbols Are Not Shown Correctly in the Output File
 
-If symbols, **like the unit Å (Ångström, 10<sup>−10</sup> m)**, are not shown correctly in the output CSV file, please check that the encoding is set as `utf_8_sig` in both import and export lines.
+If symbols such as **Å (Ångström, 10<sup>−10</sup> m)** are not shown correctly in the output CSV file in Excel, use `utf_8_sig` encoding:
 
 ✅ Correct encoding:
 ```python
-result_df.to_csv("your_file_name.csv", encoding='utf_8_sig')
+result_df.to_csv("your_file_name.csv", encoding="utf_8_sig", index=False)
 ```
 
-❌ Wrong encoding:
-```python
-result_df.to_csv("your_file_name.csv")
-```
-
-❌ Wrong encoding:
-```python
-result_df.to_csv("your_file_name.csv", encoding='utf-8')
-```
-
-### Terminal zsh:killed
+### Terminal `zsh: killed`
 ```bash
-Terminal zsh:killed
+Terminal zsh: killed
 ```
 
-This might caused by low memory on your device. According tp our experience, **16GB** of memory is needed for calculating **35,000 MCs**. Please consider using a more powerful computer or separate the large dataset.
+This is typically caused by insufficient memory. According to our experience, **16 GB** of RAM is needed for calculating **35,000 MCs** in one batch. Consider splitting large datasets into smaller chunks.
 
+### `ValueError: max() arg is an empty sequence`
 
-### ValueError: max() arg is an empty sequence
-
-```
-ValueError: max() arg is an empty sequence
-```
-This means there is at least one compounds that has no ring at all. Please check the data.
+This indicates that at least one compound in the input has no ring at all (not a macrocycle). Please validate that all input molecules are macrocyclic compounds (ring size ≥ 12).
 
 ## Contact
-If you have any question, please 📧 Email [Qiushi Feng](mailto:qiushi.feng@unito.it)
+If you have any questions, please 📧 Email [Qiushi Feng](mailto:qiushi.feng@unito.it).
 
 ## Acknowledgement
-🇪🇺This project has received funding from the European Union´s HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916. Qiushi Feng would like to would like to thank [Saw Simeon](https://www.linkedin.com/in/sawsimeon/) for his contribution in this project. And also thank [Chenglong Li](https://maxchenglong.github.io/) for his advice in the code refactoring in the early stage of this project.
+🇪🇺 This project has received funding from the European Union's HORIZON-MSCA-2023-DN-01 under Grant Agreement 101168916. Qiushi Feng would like to thank [Saw Simeon](https://www.linkedin.com/in/sawsimeon/) for his contribution to this project, and [Chenglong Li](https://maxchenglong.github.io/) for his advice on code refactoring in the early stage of this project.
