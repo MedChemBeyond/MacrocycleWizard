@@ -9,11 +9,17 @@ For users who prefer a no-code graphical interface, Macrocycle Wizard is also av
 
 ## Package Installation
 
-### Method 1: Install from PyPI
+### Method 1: Install from PyPI (Recommended)
+```bash
+# Create and activate a virtual environment (recommended)
+python -m venv mcw_env
+source mcw_env/bin/activate  # On Windows: mcw_env\Scripts\activate
 
-> *Coming soon (PyPI release pending).*
+# Install the package from PyPI
+pip install MacrocycleWizard
+```
 
-### Method 2: Install from GitHub (Recommended)
+### Method 2: Install from GitHub
 ```bash
 # Create and activate a virtual environment (recommended)
 python -m venv mcw_env
