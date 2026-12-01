@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="readme_img/logo.png" alt="Macrocycle Wizard Logo" width="420">
+</p>
+
 # Macrocycle Wizard 🧙 — An Open-Source Toolkit for Macrocyclic Molecular Descriptor Calculation & Structural Analysis
 
 Author: Qiushi Feng (冯秋实), from [MedChem Beyond Lab](https://www.cassmedchem.unito.it) at the University of Turin (UniTo), Italy 🇮🇹.
@@ -5,7 +9,7 @@ Author: Qiushi Feng (冯秋实), from [MedChem Beyond Lab](https://www.cassmedch
 ## Introduction
 **Macrocycle Wizard** is a **free and open-source** Python toolkit dedicated to macrocyclic compounds (MCs) for medicinal chemistry and cheminformatics applications. Taking SMILES strings as input, it enables rapid calculation of **151 two-dimensional (2D) molecular descriptors (MolDs)** (including 62 macrocycle-specific descriptors), hierarchical structural decomposition via the **Macrocycle Onion** framework, and publication-quality 2D structure visualization via the **Figure Creator**.
 
-For users who prefer a no-code graphical interface, Macrocycle Wizard is also available as an online web server at **[https://macrocyclewizard.streamlit.app](https://macrocyclewizard.streamlit.app)** (source code: [MacrocycleWizard_ST](https://github.com/MedChemBeyond/MacrocycleWizard_ST)).
+For users who prefer a no-code graphical interface, Macrocycle Wizard is also available as an online web server at **[https://mcwizard.streamlit.app](https://mcwizard.streamlit.app)** (source code: [MacrocycleWizard_ST](https://github.com/MedChemBeyond/MacrocycleWizard_ST)).
 
 ## Package Installation
 

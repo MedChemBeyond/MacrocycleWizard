@@ -28,7 +28,7 @@ setup(
     project_urls={
         "Source": "https://github.com/MedChemBeyond/MacrocycleWizard",
         "Bug Tracker": "https://github.com/MedChemBeyond/MacrocycleWizard/issues",
-        "Web Server": "https://macrocyclewizard.streamlit.app",
+        "Web Server": "https://mcwizard.streamlit.app",
     },
     keywords=[
         "macrocycle",
