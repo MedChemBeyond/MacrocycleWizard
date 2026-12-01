@@ -183,6 +183,11 @@ class MacrocycleWizard:
     def TopoConn(self):
         """TopoConn is an alias for groupk"""
         return self.groupk
+
+    @property
+    def OverallTopoConn(self):
+        """OverallTopoConn is an alias for groupk"""
+        return self.groupk
     
 # ==================== Onion Module ====================
     

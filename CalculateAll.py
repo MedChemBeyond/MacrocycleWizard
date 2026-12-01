@@ -82,22 +82,7 @@ def _calculate_rows(row_items, smiles_col, id_col):
         return left_results, left_errors + right_errors
 
 
-def calculate_molds(input_file="Test_small.csv", output_file="test_result_small.csv", smiles_col="SMILES", id_col="ID"):
-    """
-    Calculate all molecular descriptors for molecules in input CSV
-    
-    Parameters:
-    -----------
-    input_file : str
-        Input CSV file path (default: "Test.csv")
-    output_file : str
-        Output CSV file path (default: "test_result.csv")
-    smiles_col : str
-        Name of SMILES column (default: "SMILES")
-    id_col : str
-        Name of molecule ID column (default: "ID")
-    """
-
+def _calculate_molds_with_errors(input_file="Test_small.csv", output_file="test_result_small.csv", smiles_col="SMILES", id_col="ID"):
     df_input = pd.read_csv(input_file, encoding="utf_8_sig")
     if smiles_col not in df_input.columns:
         raise KeyError(smiles_col)
@@ -149,8 +134,32 @@ def calculate_molds(input_file="Test_small.csv", output_file="test_result_small.
     else:
         print("\nErrors: none")
 
-    print("Done! ✓\n")
+    if len(output_df) > 0 and len(errors) == len(output_df):
+        print("\n✗ Failed: all molecules failed to calculate.\n")
+    elif errors:
+        print("\nDone with errors! ⚠\n")
+    else:
+        print("Done! ✓\n")
     
+    return output_df, errors
+
+
+def calculate_molds(input_file="Test_small.csv", output_file="test_result_small.csv", smiles_col="SMILES", id_col="ID"):
+    """
+    Calculate all molecular descriptors for molecules in input CSV
+    
+    Parameters:
+    -----------
+    input_file : str
+        Input CSV file path (default: "Test.csv")
+    output_file : str
+        Output CSV file path (default: "test_result.csv")
+    smiles_col : str
+        Name of SMILES column (default: "SMILES")
+    id_col : str
+        Name of molecule ID column (default: "ID")
+    """
+    output_df, _ = _calculate_molds_with_errors(input_file, output_file, smiles_col, id_col)
     return output_df
 
 def main():
@@ -173,7 +182,9 @@ def main():
         id_col = sys.argv[4]
     
     try:
-        calculate_molds(input_file, output_file, smiles_col, id_col)
+        output_df, errors = _calculate_molds_with_errors(input_file, output_file, smiles_col, id_col)
+        if len(output_df) > 0 and len(errors) == len(output_df):
+            sys.exit(1)
     except FileNotFoundError:
         print(f"\n✗ Error: File '{input_file}' not found!")
         sys.exit(1)

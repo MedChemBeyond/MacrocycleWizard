@@ -4,8 +4,8 @@ Group G: Topological and connectivity MolD for Macrocycle Rings
 """
 
 from tqdm import tqdm
-from PyBioMed.PyMolecule import topology, connectivity
-from ..base import MacrocycleCalculator
+from PyBioMed.PyMolecule import topology
+from ..base import MacrocycleCalculator, _calculate_xu_index, _to_python_number
 
 class GroupG(MacrocycleCalculator):
     """
@@ -21,7 +21,7 @@ class GroupG(MacrocycleCalculator):
         G01_Weiner_Ring = []
         for mol in tqdm(self.ring_mol_stripped):
             if mol is not None:
-                weiner = topology.CalculateWeiner(mol)
+                weiner = _to_python_number(topology.CalculateWeiner(mol))
                 G01_Weiner_Ring.append(weiner)
             else:
                 G01_Weiner_Ring.append(None)
@@ -34,7 +34,7 @@ class GroupG(MacrocycleCalculator):
         G02_Harary_Ring = []
         for mol in tqdm(self.ring_mol_stripped):
             if mol is not None:
-                harary = topology.CalculateHarary(mol)
+                harary = _to_python_number(topology.CalculateHarary(mol))
                 G02_Harary_Ring.append(harary)
             else:
                 G02_Harary_Ring.append(None)
@@ -47,7 +47,7 @@ class GroupG(MacrocycleCalculator):
         G03_Balaban_Ring = []
         for mol in tqdm(self.ring_mol_stripped):
             if mol is not None:
-                balaban = topology.CalculateBalaban(mol)
+                balaban = _to_python_number(topology.CalculateBalaban(mol))
                 G03_Balaban_Ring.append(balaban)
             else:
                 G03_Balaban_Ring.append(None)
@@ -60,7 +60,7 @@ class GroupG(MacrocycleCalculator):
         G04_BertzCT_Ring = []
         for mol in tqdm(self.ring_mol_stripped):
             if mol is not None:
-                bertz_ct = topology.CalculateBertzCT(mol)
+                bertz_ct = _to_python_number(topology.CalculateBertzCT(mol))
                 G04_BertzCT_Ring.append(bertz_ct)
             else:
                 G04_BertzCT_Ring.append(None)
@@ -73,7 +73,7 @@ class GroupG(MacrocycleCalculator):
         G05_Xu_Ring = []
         for mol in tqdm(self.ring_mol_stripped):
             if mol is not None:
-                xu_index = topology.CalculateXuIndex(mol)
+                xu_index = _calculate_xu_index(mol)
                 G05_Xu_Ring.append(xu_index)
             else:
                 G05_Xu_Ring.append(None)

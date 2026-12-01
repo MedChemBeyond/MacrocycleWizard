@@ -409,6 +409,32 @@ def _calculate_pair_spacing_for_bridged_rings(mol, connection_atoms, macrocycle_
     return pair_spacings
 
 
+def _to_python_number(value):
+    if isinstance(value, np.integer):
+        return int(value)
+    if isinstance(value, np.floating):
+        return float(value)
+    return value
+
+
+def _calculate_xu_index(mol):
+    """
+    Calculate the Xu topological index using NumPy.
+    Equivalent to PyBioMed.PyMolecule.topology.CalculateXuIndex,
+    avoiding scipy.sum which was removed in SciPy 1.12.
+    """
+    n_atoms = mol.GetNumAtoms()
+    deltas = [atom.GetDegree() for atom in mol.GetAtoms()]
+    distance = Chem.GetDistanceMatrix(mol)
+    sigma = np.sum(distance, axis=1)
+    temp1 = 0.0
+    temp2 = 0.0
+    for i in range(n_atoms):
+        temp1 += deltas[i] * (sigma[i] ** 2)
+        temp2 += deltas[i] * sigma[i]
+    return float(np.sqrt(n_atoms) * np.log(temp1 / temp2))
+
+
 class MacrocycleCalculator:
     # 类级别变量，用于存储预计算结果
     _cache = {}
