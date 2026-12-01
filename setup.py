@@ -1,11 +1,17 @@
 from pathlib import Path
 from setuptools import setup, find_packages
 
-README = (Path(__file__).parent / "README.md").read_text(encoding="utf-8")
+RAW_BASE_URL = "https://raw.githubusercontent.com/MedChemBeyond/MacrocycleWizard/master/"
+README = (
+    (Path(__file__).parent / "README.md")
+    .read_text(encoding="utf-8")
+    .replace('src="readme_img/', f'src="{RAW_BASE_URL}readme_img/')
+    .replace("(readme_img/", f"({RAW_BASE_URL}readme_img/")
+)
 
 setup(
     name="MacrocycleWizard",
-    version="0.1.1",
+    version="0.1.2",
     packages=find_packages(include=["MacrocycleWizard", "MacrocycleWizard.*"]),
     install_requires=[
         "numpy>=1.20.0",
